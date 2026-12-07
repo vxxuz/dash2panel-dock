@@ -1,0 +1,771 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Unified GSettings Schema (117 Keys)
+
+  Derived from:
+    - dash2dock-lite, Copyright (C) 2022-2026 icedman
+    - dash-in-panel,  Copyright (C) 2026 @fthx
+  Unified and modified 2026 by vxxuz for dash2panel-dock
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<schemalist gettext-domain="dash2panel-dock">
+  <schema path="/org/gnome/shell/extensions/dash2panel-dock/" id="org.gnome.shell.extensions.dash2panel-dock">
+
+    <!-- ================================================================== -->
+    <!-- GROUP A: Master Surface & Migration Control (4 keys)               -->
+    <!-- ================================================================== -->
+
+    <key type="b" name="dock-enabled">
+      <default>true</default>
+      <summary>Enable Floating Dock</summary>
+      <description>Enable the animated edge dock subsystem (Dock, Animator, AutoHide, and live widgets).</description>
+    </key>
+
+    <key type="b" name="panel-enabled">
+      <default>true</default>
+      <summary>Enable Top Panel Dash</summary>
+      <description>Enable the native Dash strip embedded directly inside the GNOME Top Panel.</description>
+    </key>
+
+    <key type="i" name="overview-dash-visibility">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Stock Overview Dash policy</summary>
+      <description>Single-owner visibility policy for Main.overview.dash: 0 = Auto, 1 = Always Hide, 2 = Always Show.</description>
+    </key>
+
+    <key type="s" name="migration-state">
+      <default>""</default>
+      <summary>dconf migration state metadata</summary>
+      <description>Internal JSON stamp recording non-destructive upstream dconf migration status.</description>
+    </key>
+
+    <!-- ================================================================== -->
+    <!-- GROUP B: Top Panel Subsystem — 1:1 dash-in-panel Parity (16 keys)  -->
+    <!-- ================================================================== -->
+
+    <key type="b" name="panel-show-overview">
+      <default>false</default>
+      <summary>Show overview at startup</summary>
+      <description>Keep GNOME Overview open immediately after session startup.</description>
+    </key>
+
+    <key type="b" name="panel-show-dash">
+      <default>false</default>
+      <summary>Show stock dash in overview</summary>
+      <description>Keep GNOME stock Overview dash visible when overview-dash-visibility is set to Auto.</description>
+    </key>
+
+    <key type="b" name="panel-show-activities">
+      <default>false</default>
+      <summary>Show Activities indicator</summary>
+      <description>Display GNOME default Activities indicator on the far left of the Top Panel.</description>
+    </key>
+
+    <key type="b" name="panel-move-date">
+      <default>true</default>
+      <summary>Move clock and date to right</summary>
+      <description>Relocate the Top Panel dateMenu indicator from center to the right box.</description>
+    </key>
+
+    <key type="b" name="panel-center-dash">
+      <default>false</default>
+      <summary>Center dash in Top Panel</summary>
+      <description>Place the Top Panel app strip in the center box instead of the left box.</description>
+    </key>
+
+    <key type="b" name="panel-show-label">
+      <default>true</default>
+      <summary>Show Top Panel app label on hover</summary>
+      <description>Display hovered application tooltip below the Top Panel (isolated from Dock hide-labels).</description>
+    </key>
+
+    <key type="b" name="panel-show-running">
+      <default>true</default>
+      <summary>Show only running apps in Top Panel</summary>
+      <description>Display only running applications in the Top Panel strip and hide favorites and separator.</description>
+    </key>
+
+    <key type="b" name="panel-dim-dot">
+      <default>false</default>
+      <summary>Dim indicator on inactive workspaces</summary>
+      <description>Reduce running dot opacity for applications without windows on the active workspace.</description>
+    </key>
+
+    <key type="b" name="panel-show-apps">
+      <default>true</default>
+      <summary>Show app grid button in Top Panel</summary>
+      <description>Display the Show Applications button at the start of the Top Panel strip.</description>
+    </key>
+
+    <key type="b" name="panel-scroll-panel">
+      <default>true</default>
+      <summary>Scroll on Top Panel to switch workspace</summary>
+      <description>Use the mouse wheel over the Top Panel to switch active workspaces.</description>
+    </key>
+
+    <key type="b" name="panel-click-changed">
+      <default>true</default>
+      <summary>Modified Top Panel click behavior</summary>
+      <description>Minimize focused application on click; Ctrl-click or middle-click opens a new window.</description>
+    </key>
+
+    <key type="b" name="panel-cycle-windows">
+      <default>true</default>
+      <summary>Cycle windows on active workspace</summary>
+      <description>Click a multi-window Top Panel icon repeatedly to cycle its windows on the active workspace.</description>
+    </key>
+
+    <key type="b" name="panel-colored-dot">
+      <default>true</default>
+      <summary>Colored Top Panel running indicator</summary>
+      <description>Use GNOME accent color for Top Panel running dots and focused application highlights.</description>
+    </key>
+
+    <key type="i" name="panel-button-margin">
+      <range min="0" max="20"/>
+      <default>2</default>
+      <summary>Top Panel button horizontal margin</summary>
+      <description>Left and right horizontal margin in pixels applied to each Top Panel app button.</description>
+    </key>
+
+    <key type="i" name="panel-height">
+      <range min="16" max="64"/>
+      <default>32</default>
+      <summary>Top Panel height</summary>
+      <description>Top Panel height in logical pixels (16 to 64 px, automatically scaled for HiDPI).</description>
+    </key>
+
+    <key type="i" name="panel-icon-size">
+      <range min="12" max="56"/>
+      <default>20</default>
+      <summary>Top Panel icon size</summary>
+      <description>Top Panel app icon size in logical pixels (12 to 56 px; separate from Dock icon-size).</description>
+    </key>
+
+    <!-- ================================================================== -->
+    <!-- GROUP C: Dock & Topbar Styling — 1:1 dash2dock-lite Parity (97)    -->
+    <!-- ================================================================== -->
+
+    <key type="b" name="debug">
+      <default>false</default>
+      <summary>Internal debug flag</summary>
+      <description>Internal legacy debug flag retained for schema parity.</description>
+    </key>
+
+    <key type="b" name="experimental-features">
+      <default>false</default>
+      <summary>Experimental features</summary>
+      <description>Reveal experimental controls and self-test diagnostics actions in Preferences.</description>
+    </key>
+
+    <key type="b" name="debug-log">
+      <default>false</default>
+      <summary>Verbose debug logging</summary>
+      <description>Emit structured diagnostic messages to the session journal.</description>
+    </key>
+
+    <key type="b" name="debug-visual">
+      <default>false</default>
+      <summary>Animation debug overlay</summary>
+      <description>Display visual diagnostic borders and indicators while dock animations run.</description>
+    </key>
+
+    <key type="b" name="shrink-icons">
+      <default>true</default>
+      <summary>Shrink Dock icons</summary>
+      <description>Scale Dock icons down to 80 percent baseline for compact desktop ergonomics.</description>
+    </key>
+
+    <key type="b" name="animate-icons">
+      <default>true</default>
+      <summary>Enable animation engine</summary>
+      <description>Master internal switch for the Dock animation and effects engine.</description>
+    </key>
+
+    <key type="b" name="animate-icons-unmute">
+      <default>true</default>
+      <summary>Animate Dock icons on hover</summary>
+      <description>Enable parabolic magnification and rise animations when hovering Dock icons.</description>
+    </key>
+
+    <key type="b" name="open-app-animation">
+      <default>false</default>
+      <summary>App launch bounce animation</summary>
+      <description>Bounce Dock icons when launching an application.</description>
+    </key>
+
+    <key type="b" name="lamp-app-animation">
+      <default>false</default>
+      <summary>Compiz Magic Lamp minimize effect</summary>
+      <description>Integrate with compiz-alike-magic-lamp-effect when installed.</description>
+    </key>
+
+    <key type="b" name="autohide-dash">
+      <default>true</default>
+      <summary>Autohide Dock</summary>
+      <description>Automatically hide the Dock when screen space is needed.</description>
+    </key>
+
+    <key type="b" name="autohide-dodge">
+      <default>true</default>
+      <summary>Dodge windows only</summary>
+      <description>Autohide the Dock only when an active window overlaps the Dock region.</description>
+    </key>
+
+    <key type="b" name="pressure-sense">
+      <default>false</default>
+      <summary>Pressure sense reveal</summary>
+      <description>Require pointer push pressure at the screen edge to reveal an autohidden Dock.</description>
+    </key>
+
+    <key type="d" name="autohide-speed">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Autohide speed</summary>
+      <description>Transition speed factor for Dock slide-in and slide-out animations.</description>
+    </key>
+
+    <key type="(dddd)" name="background-color">
+      <default>(0.0, 0.0, 0.0, 0.25)</default>
+      <summary>Dock background color</summary>
+      <description>RGBA fill color for the Dock background container.</description>
+    </key>
+
+    <key type="b" name="customize-topbar">
+      <default>false</default>
+      <summary>Customize Topbar style</summary>
+      <description>Override Top Panel background fill, scoped system foreground color, and bottom border.</description>
+    </key>
+
+    <key type="(dddd)" name="topbar-background-color">
+      <default>(0.0, 0.0, 0.0, 0.25)</default>
+      <summary>Topbar background color</summary>
+      <description>RGBA background color applied to #panelBox #panel when customize-topbar is enabled.</description>
+    </key>
+
+    <key type="(dddd)" name="topbar-foreground-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Topbar foreground color</summary>
+      <description>Scoped foreground RGBA color for Topbar indicators; alpha 0 enables WCAG auto-contrast.</description>
+    </key>
+
+    <key type="(dddd)" name="topbar-border-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Topbar border color</summary>
+      <description>RGBA color for the Topbar bottom border.</description>
+    </key>
+
+    <key type="i" name="topbar-border-thickness">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Topbar border thickness</summary>
+      <description>Topbar bottom border width in pixels (0 to 3 px).</description>
+    </key>
+
+    <key type="b" name="topbar-blur-background">
+      <default>false</default>
+      <summary>Legacy topbar background blur</summary>
+      <description>Legacy hidden setting retained for upstream dconf schema parity.</description>
+    </key>
+
+    <key type="b" name="customize-label">
+      <default>false</default>
+      <summary>Customize hover label style</summary>
+      <description>Override hover tooltip background, foreground, border, and corner radius.</description>
+    </key>
+
+    <key type="b" name="hide-labels">
+      <default>false</default>
+      <summary>Hide Dock hover labels</summary>
+      <description>Hide hover tooltips on the Dock only (Top Panel labels are controlled by panel-show-label).</description>
+    </key>
+
+    <key type="(dddd)" name="label-background-color">
+      <default>(0.0, 0.0, 0.0, 0.25)</default>
+      <summary>Label background color</summary>
+      <description>RGBA background fill color for hover tooltip pills.</description>
+    </key>
+
+    <key type="(dddd)" name="label-foreground-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Label foreground color</summary>
+      <description>RGBA text color for hover tooltip pills.</description>
+    </key>
+
+    <key type="(dddd)" name="label-border-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Label border color</summary>
+      <description>RGBA outline color for hover tooltip pills.</description>
+    </key>
+
+    <key type="d" name="label-border-radius">
+      <range min="0.0" max="6.0"/>
+      <default>0.0</default>
+      <summary>Label border radius</summary>
+      <description>Corner roundness index (0 to 6) for hover tooltip pills.</description>
+    </key>
+
+    <key type="i" name="label-border-thickness">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Label border thickness</summary>
+      <description>Outline thickness in pixels (0 to 3 px) for hover tooltip pills.</description>
+    </key>
+
+    <key type="d" name="border-radius">
+      <range min="0.0" max="8.0"/>
+      <default>3.0</default>
+      <summary>Dock border radius</summary>
+      <description>Corner roundness index (0 to 8) for the Dock background frame.</description>
+    </key>
+
+    <key type="(dddd)" name="border-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Dock border color</summary>
+      <description>RGBA border color around the Dock frame.</description>
+    </key>
+
+    <key type="i" name="border-thickness">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Dock border thickness</summary>
+      <description>Outline thickness in pixels (0 to 3 px) for the Dock frame.</description>
+    </key>
+
+    <key type="(dddd)" name="separator-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Dock separator color</summary>
+      <description>RGBA color for dividers between Dock icon groups.</description>
+    </key>
+
+    <key type="d" name="icon-border-radius">
+      <range min="0.0" max="8.0"/>
+      <default>3.0</default>
+      <summary>Icon border radius (legacy theme parity)</summary>
+      <description>Corner radius index retained for upstream theme preset parity.</description>
+    </key>
+
+    <key type="(dddd)" name="icon-border-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Icon border color (legacy theme parity)</summary>
+      <description>RGBA border color retained for upstream theme preset parity.</description>
+    </key>
+
+    <key type="i" name="icon-border-thickness">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Icon border thickness (legacy theme parity)</summary>
+      <description>Icon border thickness retained for upstream theme preset parity.</description>
+    </key>
+
+    <key type="(dddd)" name="icon-background-color">
+      <default>(1.0, 1.0, 1.0, 0.0)</default>
+      <summary>Icon background color (legacy theme parity)</summary>
+      <description>RGBA icon background color retained for upstream theme preset parity.</description>
+    </key>
+
+    <key type="i" name="separator-thickness">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Dock separator thickness</summary>
+      <description>Width in pixels (0 to 3 px) for Dock group separators.</description>
+    </key>
+
+    <key type="d" name="dock-padding">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Dock padding</summary>
+      <description>Inner padding ratio between the Dock frame and icons.</description>
+    </key>
+
+    <key type="d" name="icon-spacing">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Dock icon spacing</summary>
+      <description>Spacing ratio between adjacent icons in the Dock.</description>
+    </key>
+
+    <key type="b" name="trash-icon">
+      <default>false</default>
+      <summary>Show Trash icon</summary>
+      <description>Display a live Trash status icon inside the Dock.</description>
+    </key>
+
+    <key type="b" name="downloads-icon">
+      <default>false</default>
+      <summary>Show Downloads stack icon</summary>
+      <description>Display a dynamic Downloads folder fan-out stack icon in the Dock.</description>
+    </key>
+
+    <key type="b" name="downloads-icon-rotate-labels">
+      <default>false</default>
+      <summary>Rotate Downloads item labels</summary>
+      <description>Rotate item captions along the Downloads fan-out arc.</description>
+    </key>
+
+    <key type="b" name="documents-icon">
+      <default>false</default>
+      <summary>Legacy documents icon flag</summary>
+      <description>Hidden legacy setting retained for upstream dconf schema parity.</description>
+    </key>
+
+    <key type="s" name="documents-path">
+      <default>""</default>
+      <summary>Legacy documents path</summary>
+      <description>Hidden legacy path setting retained for upstream dconf schema parity.</description>
+    </key>
+
+    <key type="s" name="downloads-path">
+      <default>""</default>
+      <summary>Monitored Downloads path</summary>
+      <description>Custom directory path for the Downloads stack widget; empty uses ~/Downloads.</description>
+    </key>
+
+    <key type="i" name="max-recent-items">
+      <range min="0" max="6"/>
+      <default>0</default>
+      <summary>Maximum recent items</summary>
+      <description>Preset index for maximum recent items shown in the Downloads stack (5, 8, 10, 12, 15, 20, 25).</description>
+    </key>
+
+    <key type="b" name="mounted-icon">
+      <default>false</default>
+      <summary>Show mounted devices</summary>
+      <description>Display removable drives and mounted volumes inside the Dock.</description>
+    </key>
+
+    <key type="b" name="clock-icon">
+      <default>false</default>
+      <summary>Show live analog clock icon</summary>
+      <description>Render a live Cairo analog clock on the pinned GNOME Clocks icon.</description>
+    </key>
+
+    <key type="i" name="clock-style">
+      <range min="0" max="7"/>
+      <default>0</default>
+      <summary>Clock dial style</summary>
+      <description>Analog clock dial style index (0 to 7: Round 1-4 and Framed 1-4).</description>
+    </key>
+
+    <key type="b" name="calendar-icon">
+      <default>false</default>
+      <summary>Show live calendar icon</summary>
+      <description>Render a live localized date badge on the pinned GNOME Calendar icon.</description>
+    </key>
+
+    <key type="i" name="calendar-style">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Calendar badge style</summary>
+      <description>Dynamic calendar icon style index (0 to 3: Overlay 1-2 and Framed 1-2).</description>
+    </key>
+
+    <key type="b" name="peek-hidden-icons">
+      <default>false</default>
+      <summary>Legacy peek hidden icons</summary>
+      <description>Hidden legacy setting retained for upstream dconf schema parity.</description>
+    </key>
+
+    <key type="i" name="animation-fps">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Animation framerate preset</summary>
+      <description>Target Dock animation refresh tier: 0 = High (60 fps), 1 = Medium (40 fps), 2 = Low (20 fps).</description>
+    </key>
+
+    <key type="d" name="animation-magnify">
+      <range min="0.0" max="1.0"/>
+      <default>0.30</default>
+      <summary>Icon magnification strength</summary>
+      <description>Hover magnification intensity factor (0.0 to 1.0).</description>
+    </key>
+
+    <key type="i" name="animation-type">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Legacy animation type</summary>
+      <description>Hidden legacy setting retained for upstream dconf schema parity.</description>
+    </key>
+
+    <key type="d" name="animation-spread">
+      <range min="0.0" max="1.0"/>
+      <default>0.75</default>
+      <summary>Magnification spread radius</summary>
+      <description>Spread factor controlling how strongly adjacent Dock icons magnify.</description>
+    </key>
+
+    <key type="d" name="animation-rise">
+      <range min="0.0" max="1.0"/>
+      <default>0.25</default>
+      <summary>Icon hover rise height</summary>
+      <description>Vertical or inward lift distance applied to hovered Dock icons.</description>
+    </key>
+
+    <key type="i" name="animation-rise-curve">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Icon rise curve</summary>
+      <description>Falloff curve for neighbor icon lift: 0 = Cosine Bell, 1 = Linear Proximity, 2 = Smoothstep.</description>
+    </key>
+
+    <key type="d" name="animation-bounce-height">
+      <range min="0.0" max="1.0"/>
+      <default>0.75</default>
+      <summary>Launch bounce height</summary>
+      <description>Peak amplitude factor for the application launch bounce animation.</description>
+    </key>
+
+    <key type="i" name="animation-bounce-frequency">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Launch bounce frequency</summary>
+      <description>Number of bounce oscillations on launch: 0 = Default, 1 = x1, 2 = x2, 3 = x3.</description>
+    </key>
+
+    <key type="d" name="items-pullout-angle">
+      <range min="0.0" max="1.0"/>
+      <default>0.5</default>
+      <summary>Folder items pullout angle</summary>
+      <description>Fan-out arc curvature factor for the Downloads stack popup.</description>
+    </key>
+
+    <key type="d" name="edge-distance">
+      <range min="-1.0" max="1.0"/>
+      <default>0.0</default>
+      <summary>Dock edge distance</summary>
+      <description>Offset between the floating Dock and the screen edge (-1.0 to 1.0).</description>
+    </key>
+
+    <key type="b" name="panel-mode">
+      <default>false</default>
+      <summary>Full-Width Edge Mode (Panel Style)</summary>
+      <description>Stretch the Dock edge-to-edge with square corners and zero edge gap.</description>
+    </key>
+
+    <key type="b" name="favorites-only">
+      <default>false</default>
+      <summary>Favorite apps only in Dock</summary>
+      <description>Show only pinned favorite applications inside the Dock.</description>
+    </key>
+
+    <key type="b" name="apps-icon">
+      <default>true</default>
+      <summary>Show App Grid icon in Dock</summary>
+      <description>Include the Show Applications button inside the Dock.</description>
+    </key>
+
+    <key type="b" name="icon-shadow">
+      <default>true</default>
+      <summary>Dock icon drop shadow</summary>
+      <description>Render a soft drop shadow beneath Dock application icons.</description>
+    </key>
+
+    <key type="b" name="apps-icon-front">
+      <default>false</default>
+      <summary>Place App Grid icon at front</summary>
+      <description>Position the Show Applications button at the leading edge of the Dock.</description>
+    </key>
+
+    <key type="i" name="preferred-monitor">
+      <default>0</default>
+      <summary>Preferred monitor for Dock</summary>
+      <description>Selected monitor index when multi-monitor-preference is set to single monitor (0 = Primary).</description>
+    </key>
+
+    <key type="i" name="multi-monitor-preference">
+      <range min="0" max="1"/>
+      <default>0</default>
+      <summary>Multi-monitor strategy</summary>
+      <description>Show Dock on one selected monitor (0) or across all active monitors (1).</description>
+    </key>
+
+    <key type="i" name="dock-location">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Dock screen edge position</summary>
+      <description>Dock edge placement: 0 = Bottom, 1 = Left, 2 = Right, 3 = Top.</description>
+    </key>
+
+    <key type="i" name="running-indicator-style">
+      <range min="0" max="13"/>
+      <default>0</default>
+      <summary>Dock running indicator style</summary>
+      <description>Indicator shape drawn for running Dock apps (0 = None, 1..13 = Dots through Binary).</description>
+    </key>
+
+    <key type="i" name="running-indicator-size">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Dock running indicator size</summary>
+      <description>Indicator size tier: 0 = Normal, 1 = Small, 2 = Big.</description>
+    </key>
+
+    <key type="(dddd)" name="running-indicator-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Dock running indicator color</summary>
+      <description>RGBA fill color for Dock running indicators.</description>
+    </key>
+
+    <key type="i" name="notification-badge-style">
+      <range min="0" max="5"/>
+      <default>0</default>
+      <summary>Dock notification badge style</summary>
+      <description>Badge shape for apps with pending notifications (0 = None, 1..5 = Dot through Diamond).</description>
+    </key>
+
+    <key type="i" name="notification-badge-size">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Dock notification badge size</summary>
+      <description>Notification badge size tier: 0 = Normal, 1 = Small, 2 = Big.</description>
+    </key>
+
+    <key type="(dddd)" name="notification-badge-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Dock notification badge color</summary>
+      <description>RGBA fill color for Dock notification badges.</description>
+    </key>
+
+    <key type="d" name="icon-size">
+      <range min="0.0" max="1.0"/>
+      <default>0.0</default>
+      <summary>Dock icon size scale</summary>
+      <description>Custom Dock icon scale factor (0.0 = automatic; separate from Top Panel panel-icon-size).</description>
+    </key>
+
+    <key type="i" name="icon-resolution">
+      <range min="0" max="4"/>
+      <default>0</default>
+      <summary>Dock icon texture quality</summary>
+      <description>Supersampling multiplier for Dock icon textures: 0 = Default, 1 = x1 .. 4 = x4.</description>
+    </key>
+
+    <key type="i" name="blur-resolution">
+      <range min="0" max="3"/>
+      <default>0</default>
+      <summary>Background blur quality</summary>
+      <description>Blur resolution tier: 0 = Default, 1 = 25%, 2 = 50%, 3 = 100%.</description>
+    </key>
+
+    <key type="b" name="disable-blur-at-overview">
+      <default>true</default>
+      <summary>Disable Dock blur in Overview</summary>
+      <description>Suspend Dock background blur while GNOME Overview is open.</description>
+    </key>
+
+    <key type="i" name="icon-effect">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Dock icon shader effect</summary>
+      <description>GLSL icon color effect: 0 = None, 1 = Tint, 2 = Monochrome.</description>
+    </key>
+
+    <key type="(dddd)" name="icon-effect-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Icon shader effect color</summary>
+      <description>RGBA blend color used by the Tint or Monochrome Dock icon shader.</description>
+    </key>
+
+    <key type="i" name="monitor-count">
+      <default>1</default>
+      <summary>Detected monitor count</summary>
+      <description>Internal runtime cache of active monitor count discovered by the extension.</description>
+    </key>
+
+    <key type="d" name="scroll-sensitivity">
+      <range min="0.0" max="1.0"/>
+      <default>0.4</default>
+      <summary>Dock window scroll sensitivity</summary>
+      <description>Mouse wheel sensitivity when cycling windows over a Dock icon.</description>
+    </key>
+
+    <key type="d" name="pressure-sense-sensitivity">
+      <range min="0.0" max="1.0"/>
+      <default>0.4</default>
+      <summary>Pressure sense sensitivity</summary>
+      <description>Edge push pressure sensitivity threshold for revealing an autohidden Dock.</description>
+    </key>
+
+    <key type="s" name="msg-to-pref">
+      <default>""</default>
+      <summary>Extension to Preferences IPC bus</summary>
+      <description>Internal string channel used to report diagnostic results from extension to Preferences.</description>
+    </key>
+
+    <key type="s" name="msg-to-ext">
+      <default>""</default>
+      <summary>Preferences to Extension IPC bus</summary>
+      <description>Internal string command channel from Preferences to the running extension.</description>
+    </key>
+
+    <key type="(dddd)" name="drawing-accent-color">
+      <default>(1.0, 0.0, 0.0, 1.0)</default>
+      <summary>Widget drawing accent color</summary>
+      <description>Primary accent RGBA color for live Clock hands and Calendar header.</description>
+    </key>
+
+    <key type="(dddd)" name="drawing-secondary-color">
+      <default>(1.0, 0.6, 0.0, 1.0)</default>
+      <summary>Widget drawing secondary color</summary>
+      <description>Secondary highlight RGBA color for live Clock markers and Calendar frames.</description>
+    </key>
+
+    <key type="(dddd)" name="drawing-dark-color">
+      <default>(0.2, 0.2, 0.2, 1.0)</default>
+      <summary>Widget dark surface color</summary>
+      <description>RGBA background color for dark Clock and Calendar variants.</description>
+    </key>
+
+    <key type="(dddd)" name="drawing-light-color">
+      <default>(1.0, 1.0, 1.0, 1.0)</default>
+      <summary>Widget light surface color</summary>
+      <description>RGBA background color for light Clock and Calendar variants.</description>
+    </key>
+
+    <key type="(dddd)" name="drawing-dark-foreground">
+      <default>(0.8, 0.8, 0.8, 1.0)</default>
+      <summary>Widget dark theme foreground color</summary>
+      <description>RGBA foreground color for numerals and ticks on dark widget faces.</description>
+    </key>
+
+    <key type="(dddd)" name="drawing-light-foreground">
+      <default>(0.3, 0.3, 0.3, 1.0)</default>
+      <summary>Widget light theme foreground color</summary>
+      <description>RGBA foreground color for numerals and ticks on light widget faces.</description>
+    </key>
+
+    <key type="i" name="theme">
+      <default>0</default>
+      <summary>Legacy theme index</summary>
+      <description>Hidden legacy theme selector retained for upstream dconf schema parity.</description>
+    </key>
+
+    <key type="b" name="blur-background">
+      <default>false</default>
+      <summary>Blur-my-Shell background blur</summary>
+      <description>Enable Blur-my-Shell glass blur integration on the Dock container.</description>
+    </key>
+
+    <key type="i" name="multi-monitor-filter">
+      <range min="0" max="2"/>
+      <default>0</default>
+      <summary>Monitor window filter</summary>
+      <description>Scope window activation and cycling per monitor: 0 = No filter, 1 = Always, 2 = Whenever applicable.</description>
+    </key>
+
+    <key type="b" name="overview-transparent-background">
+      <default>false</default>
+      <summary>Transparent Dock in Overview</summary>
+      <description>Hide the Dock background fill while GNOME Overview is open.</description>
+    </key>
+
+    <key type="b" name="overview-transparent-topbar-background">
+      <default>false</default>
+      <summary>Transparent Topbar in Overview</summary>
+      <description>Clear the Topbar fill and border while GNOME Overview is open.</description>
+    </key>
+
+  </schema>
+</schemalist>

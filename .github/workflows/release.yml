@@ -1,0 +1,77 @@
+# Dash2Panel Dock — Automated Tag Release Workflow (Zero local gh / zip)
+# Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: Release — Dash2Panel Dock
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-release:
+    name: Verify Gates, Package & Publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install toolchain (XML, GLib, GJS)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libxml2-utils libglib2.0-bin gjs
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install ESLint 9 devDependencies
+        run: npm ci
+
+      - name: Verify Git Tag matches metadata.json version-name & package.json version
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          META_VER="$(python3 -c "import json; print(json.load(open('metadata.json'))['version-name'])")"
+          PKG_VER="$(python3 -c "import json; print(json.load(open('package.json'))['version'])")"
+          echo "Tag: ${TAG_VER} | metadata.json: ${META_VER} | package.json: ${PKG_VER}"
+          test "${TAG_VER}" = "${META_VER}"
+          test "${TAG_VER}" = "${PKG_VER}"
+
+      - name: Run Mandatory Pre-Release Quality Gates (L1-L3)
+        run: |
+          bash -n install.sh tools/*.sh
+          PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py && rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
+          make build
+          make check
+          make xml-lint
+          make check-settings
+          make check-license
+          python3 -B tests/sa3_static_audit.py
+          make lint
+          make test-unit
+
+      - name: Package EGO & Versioned Release Bundles (Zero zip binary)
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          ./tools/package.sh --verify-fallback "${TAG_VER}"
+          ls -lh dist/
+          cat dist/SHA256SUMS
+
+      - name: Publish GitHub Release with Checksums
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          name: Dash2Panel Dock ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/dash2panel-dock@vxxuz.github.com.shell-extension.zip
+            dist/dash2panel-dock-v*.zip
+            dist/SHA256SUMS

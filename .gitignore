@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+schemas/gschemas.compiled
+*.log
+*.zip
+_*.js
+.eslintcache
+__pycache__/
+*.pyc
+.ruff_cache/
+.aislop/history.jsonl
+TODO.md

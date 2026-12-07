@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Reset Symbolic Icon (16x16 GNOME HIG)
+  Original concept derived from dash2dock-lite, Copyright (C) 2022-2026 icedman
+  Standardized and redrawn 2026 by vxxuz for dash2panel-dock
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Reset</title>
+  <g fill="#2e3436">
+    <path d="M8 2a6 6 0 1 0 5.657 8h-2.16A4 4 0 1 1 8 4c1.105 0 2.1.45 2.825 1.175L9 7h5V2l-1.76 1.76A5.978 5.978 0 0 0 8 2z"/>
+  </g>
+</svg>

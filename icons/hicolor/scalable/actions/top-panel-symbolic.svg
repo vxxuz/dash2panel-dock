@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Top Panel Dash Symbolic Icon (16x16 GNOME HIG, Page 2 Preferences)
+  Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Top Panel</title>
+  <g fill="#2e3436">
+    <!-- Outer desktop monitor frame with solid top panel bar -->
+    <path d="M3 2C1.892 2 1 2.892 1 4v8c0 1.108.892 2 2 2h10c1.108 0 2-.892 2-2V4c0-1.108-.892-2-2-2H3zm0 4.5h10V12H3V6.5z"/>
+    <!-- Subtle panel strip running indicators inside upper workspace clearance -->
+    <rect x="3.5" y="7.75" width="2" height="1.25" rx="0.5" fill-opacity="0.45"/>
+    <rect x="6.25" y="7.75" width="2" height="1.25" rx="0.5" fill-opacity="0.45"/>
+    <rect x="9" y="7.75" width="2" height="1.25" rx="0.5" fill-opacity="0.45"/>
+  </g>
+</svg>

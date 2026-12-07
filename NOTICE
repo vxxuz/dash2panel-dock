@@ -1,0 +1,68 @@
+Dash2Panel Dock (dash2panel-dock@vxxuz.github.com)
+Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+
+Licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later).
+See the LICENSE file in the root of this repository for the full license text.
+Repository: https://github.com/vxxuz/dash2panel-dock
+
+=========================================================================
+
+UPSTREAM ATTRIBUTION & DERIVATIVE WORK NOTICE (GNU GPLv3 Sections 4 & 5)
+
+This extension is a unified derivative work combining and modifying source
+code from the following open-source GNOME Shell extensions:
+
+-------------------------------------------------------------------------
+1. Dash2Dock Animated (dash2dock-lite)
+-------------------------------------------------------------------------
+Author:    icedman (@icedman)
+Copyright: Copyright (C) 2022-2026 icedman
+Upstream:  https://github.com/icedman/dash2dock-lite
+Base Ref:  commit 91050a8 (vxxuz/dash2dock-lite fork baseline)
+License:   GNU General Public License v3.0 (GPL-3.0-or-later)
+Scope:     Animated floating/panel dock engine, parabolic magnification,
+           Cairo/GLSL effects, autohide & window tracker, live widgets
+           (clock, calendar, downloads, trash, mounts), theme presets,
+           diagnostics, leak probe, and GTK4/Adwaita preferences patterns.
+
+-------------------------------------------------------------------------
+2. Dash in Panel (dash-in-panel)
+-------------------------------------------------------------------------
+Author:    @fthx
+Copyright: Copyright (C) 2026 @fthx
+Upstream:  https://github.com/fthx/dash-in-panel
+Base Ref:  commit 759c113 (vxxuz/dash-in-panel fork baseline)
+License:   GNU General Public License v3.0 (GPL-3.0-or-later)
+Scope:     Native GNOME Shell Dash integration in the top panel,
+           running-only mode, workspace-aware indicator dimming,
+           colored running dots, window cycling click behavior,
+           dateMenu/activities layout toggles, and panel height controls.
+
+-------------------------------------------------------------------------
+Summary of Major Modifications (2026, by vxxuz)
+-------------------------------------------------------------------------
+- Unified both extensions under a single UUID (dash2panel-dock@vxxuz.github.com),
+  single 117-key GSettings schema (org.gnome.shell.extensions.dash2panel-dock),
+  and single-owner Shell resource controllers (OverviewDashOwner, PanelOwner,
+  TopbarStyleManager, and coalesced 36-action REACTIONS dispatcher).
+- Eliminated destructive full-extension _restart() reloads and blind 500ms
+  startup timers; added deterministic snapshot restoration on disable().
+- Hardened GNOME Shell 46-51 and Mutter 51.1 stability via unified
+  Compat.guardDashItemDestroy() / markActorTreeDestroying() anti-SIGABRT
+  Clutter guards, per-item signal ownership, and full GLib.Source cleanup.
+- Remediated upstream security and reliability defects: command injection
+  mitigation via Gio.Subprocess argv arrays, removal of /tmp/recents.txt and
+  deprecated Clutter.Canvas, MonitorsConfig.destroy() D-Bus cleanup,
+  DashPanel._onClicked() multi-window Overview fix, and WCAG 2.2 AA
+  contrast compliance (L* = 0.179129 topbar auto-contrast).
+- Standardized SPDX-License-Identifier: GPL-3.0-or-later across all source
+  files, replaced legacy GNOME 42-44 transpilation and upstream raster PNG
+  donation assets with 18 pure-vector SVG icons and programmatic GTK4/Adw
+  Preferences pages.
+
+-------------------------------------------------------------------------
+Additional Design Acknowledgments
+-------------------------------------------------------------------------
+- Preferences UI patterns originally inspired by Just Perfection and
+  Blur My Shell (as acknowledged in upstream dash2dock-lite/prefs.js).
+=========================================================================

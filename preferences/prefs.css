@@ -1,0 +1,148 @@
+/*
+ * Dash2Panel Dock — Unified GTK4 / Libadwaita 1.5+ Preferences Stylesheet
+ *
+ * Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+:root {
+  --d2pd-accent: var(--accent-bg-color, #3584e4);
+  --d2pd-accent-fg: var(--accent-fg-color, #ffffff);
+  --d2pd-surface-card: var(--card-bg-color, #ffffff);
+  --d2pd-surface-window: var(--window-bg-color, #fafafa);
+  --d2pd-accent-tint: color-mix(in srgb, var(--accent-bg-color, #3584e4) 16%, transparent);
+  --d2pd-warn-tint: color-mix(in srgb, var(--warning-bg-color, #e5a50a) 18%, transparent);
+  --d2pd-success-tint: color-mix(in srgb, var(--success-bg-color, #26a269) 18%, transparent);
+  --d2pd-border-subtle: color-mix(in srgb, currentColor 14%, transparent);
+  --d2pd-pill-radius: 9999px;
+}
+
+/* ScaleRow composite container: clean desktop width, safe at 360px compact */
+.d2pd-scale-box {
+  min-width: 156px;
+}
+
+.d2pd-scale-value {
+  font-family: "Adwaita Mono", "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  min-width: 44px;
+  color: color-mix(in srgb, var(--window-fg-color) 78%, transparent);
+}
+
+/* Soft validation hints (panel-icon-size > panel-height - 4 or panel-height < 24) */
+row.d2pd-soft-warning subtitle {
+  color: var(--warning-color, #9c5700);
+  font-weight: 600;
+}
+
+/* Status pills (Blur my Shell detection & dconf migration counts) */
+.d2pd-status-pill {
+  padding: 4px 10px;
+  border-radius: var(--d2pd-pill-radius);
+  font-size: 0.85em;
+  font-weight: 700;
+  background-color: var(--d2pd-accent-tint);
+  color: var(--accent-color, #1c71d8);
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.d2pd-status-pill.detected {
+  background-color: var(--d2pd-success-tint);
+  color: var(--success-color, #26a269);
+}
+
+.d2pd-status-pill.absent {
+  background-color: color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+  color: color-mix(in srgb, var(--window-fg-color) 72%, transparent);
+}
+
+.d2pd-status-pill.warning {
+  background-color: var(--d2pd-warn-tint);
+  color: var(--warning-color, #9c5700);
+}
+
+/* Modern ColorRow trigger swatch */
+.d2pd-color-swatch-button {
+  border-radius: 8px;
+  border: 1px solid var(--d2pd-border-subtle);
+  transition: background-color 150ms ease;
+}
+
+.d2pd-color-swatch-button:hover {
+  background-color: color-mix(in srgb, var(--d2pd-accent) 12%, var(--d2pd-surface-card));
+}
+
+/* About hero card & migration preview container */
+.d2pd-about-hero {
+  background-color: var(--d2pd-surface-card);
+  border-radius: 12px;
+  padding: 16px;
+  border: 1px solid var(--d2pd-border-subtle);
+}
+
+.d2pd-migration-preview {
+  margin-top: 8px;
+}
+
+/* Explicit keyboard focus ring enhancement (WCAG 2.4.7) */
+scale:focus-visible slider,
+colorbutton:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent-bg-color, #3584e4);
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --d2pd-border-subtle: color-mix(in srgb, #ffffff 14%, transparent);
+  }
+
+  .d2pd-status-pill {
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .d2pd-status-pill.warning {
+    color: #f8e45c;
+  }
+
+  .d2pd-color-swatch-button:hover {
+    background-color: color-mix(in srgb, var(--d2pd-accent) 18%, var(--d2pd-surface-card));
+  }
+}
+
+/* High Contrast mode (WCAG 1.4.11 & 2.4.11) */
+@media (prefers-contrast: more) {
+  .d2pd-about-hero,
+  .d2pd-color-swatch-button,
+  .d2pd-status-pill,
+  row.d2pd-soft-warning {
+    background-color: transparent;
+    color: var(--window-fg-color);
+    border: 2px solid currentColor;
+  }
+
+  .d2pd-scale-value {
+    color: var(--window-fg-color);
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 0;
+  }
+}

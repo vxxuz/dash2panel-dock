@@ -1,0 +1,22 @@
+{
+  "uuid": "dash2panel-dock@vxxuz.github.com",
+  "name": "Dash2Panel Dock",
+  "description": "Unified animated dock and native top-panel dash for GNOME Shell 46-51. Combines Dash2Dock Animated effects, widgets, and autohide with Dash in Panel top-bar integration under a single crash-safe dash owner.",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.dash2panel-dock",
+  "gettext-domain": "dash2panel-dock",
+  "url": "https://github.com/vxxuz/dash2panel-dock",
+  "original-authors": [
+    "icedman",
+    "fthx"
+  ],
+  "version": 1,
+  "version-name": "1.0.0"
+}

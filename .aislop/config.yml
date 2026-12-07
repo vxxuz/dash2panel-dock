@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# GNOME Shell / GJS runtime-provided module URI schemes (not npm packages).
+imports:
+  provided:
+    - "gi:"
+    - "resource:"
+    - "system"
+    - "gettext"

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Block / Disabled Symbolic Icon (16x16 GNOME HIG)
+  Original concept derived from dash2dock-lite, Copyright (C) 2022-2026 icedman
+  Standardized and redrawn 2026 by vxxuz for dash2panel-dock
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Block</title>
+  <path fill="#2e3436" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2a5 5 0 0 1 2.912.943L3.943 10.912A5 5 0 0 1 8 3zm4.057 2.088A5 5 0 0 1 5.088 12.057l6.969-6.969z"/>
+</svg>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Frame / Border Symbolic Icon (16x16 GNOME HIG)
+  Original concept derived from dash2dock-lite, Copyright (C) 2022-2026 icedman
+  Standardized and redrawn 2026 by vxxuz for dash2panel-dock
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Frame</title>
+  <g fill="#2e3436">
+    <path d="M3 1C1.892 1 1 1.892 1 3v10c0 1.108.892 2 2 2h10c1.108 0 2-.892 2-2V3c0-1.108-.892-2-2-2H3zm0 2h10v10H3V3z"/>
+    <rect x="5" y="5" width="6" height="6" rx="1" fill-opacity="0.35"/>
+  </g>
+</svg>

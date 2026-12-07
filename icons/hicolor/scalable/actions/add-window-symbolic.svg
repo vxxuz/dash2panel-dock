@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Add Window Symbolic Icon (16x16 GNOME HIG)
+  Original concept derived from dash2dock-lite, Copyright (C) 2022-2026 icedman
+  Standardized and redrawn 2026 by vxxuz for dash2panel-dock
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Add Window</title>
+  <g fill="#2e3436">
+    <path d="M3 2C1.892 2 1 2.892 1 4v8c0 1.108.892 2 2 2h10c1.108 0 2-.892 2-2V4c0-1.108-.892-2-2-2H3zm0 3h10v7H3V5z"/>
+    <path d="M7.25 6v1.75H5.5v1.5h1.75V11h1.5V9.25h1.75v-1.5H8.75V6h-1.5z"/>
+  </g>
+</svg>

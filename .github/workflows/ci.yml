@@ -1,0 +1,141 @@
+# Dash2Panel Dock — 6-Layer Continuous Integration Workflow
+# Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: CI — Dash2Panel Dock
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-lint-compliance:
+    name: L1-L2 Static, Schema, License & ESLint 9
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install XML & GLib schema tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libxml2-utils libglib2.0-bin
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install ESLint 9 devDependencies
+        run: npm ci
+
+      - name: Shell & Python script syntax check
+        run: |
+          bash -n install.sh tools/*.sh
+          PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py && rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
+
+      - name: L1a — ESM Syntax Check
+        run: make check
+
+      - name: L1b — XML & Pure-Vector SVG Validation
+        run: make xml-lint
+
+      - name: L1c — Strict GSettings Schema Compile
+        run: make build
+
+      - name: L1d — 4-Way Settings Consistency (117 keys)
+        run: make check-settings
+
+      - name: L1e — GPLv3 SPDX, LICENSE SHA-256 & Zero-PNG Gate
+        run: make check-license
+
+      - name: L1f — Static Panel, Schema, Prefs & SVG Audit
+        run: python3 -B tests/sa3_static_audit.py
+
+      - name: L2 — ESLint 9 Flat Config (Zero Error)
+        run: make lint
+
+  gjs-unit-tests:
+    name: L3 GJS Native Unit & Regression Suites (8 Suites)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install GJS runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gjs
+
+      - name: Run 8 GJS Unit & Regression Suites
+        run: make test-unit
+
+  packaging-dry-run:
+    name: L4 Dual-Packer Dry-Run & Archive Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [static-lint-compliance, gjs-unit-tests]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install GLib schema compiler
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libglib2.0-bin
+
+      - name: Dry-run packaging, Python zipfile fallback & defensive installer check
+        run: |
+          make build
+          ./tools/package.sh --dry-run
+          ./tools/package.sh --fallback-only
+          ./install.sh --dry-run --yes --local dist/dash2panel-dock@vxxuz.github.com.shell-extension.zip
+
+      - name: Upload verified extension bundle artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dash2panel-dock-bundle
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS
+          retention-days: 14
+
+  headless-shell-smoke:
+    name: L5 Headless GNOME Shell 3-Profile Smoke & Strict Leak Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [packaging-dry-run]
+    container:
+      image: registry.fedoraproject.org/fedora:42
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Install GNOME Shell & headless test runtime
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            gnome-shell gjs glib2 dbus-daemon python3 make findutils grep sed gawk
+
+      - name: Verify dual-packer parity (gnome-extensions pack == python3 zipfile)
+        run: ./tools/package.sh --verify-fallback
+
+      - name: Build, package with gnome-extensions pack & install
+        run: make install
+
+      - name: Run 3-profile headless smoke with D2PD_SMOKE_STRICT_LEAKS=1
+        run: D2PD_SMOKE_STRICT_LEAKS=1 ./tools/smoke-shell.sh --all-profiles 5

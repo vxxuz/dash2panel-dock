@@ -1,0 +1,271 @@
+/*
+ * Dash2Panel Dock — Unified GNOME Shell Stylesheet (GNOME 46–51)
+ *
+ * Derived from:
+ *   - dash2dock-lite, Copyright (C) 2022-2026 icedman
+ *   - dash-in-panel,  Copyright (C) 2026 @fthx
+ * Unified and modified 2026 by vxxuz for dash2panel-dock
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/* =========================================================================
+ * 1. DOCK SUBSYSTEM — Strictly Scoped to .d2pd-dock
+ *    Root actor retains name='dashtodockContainer' + fake_dash (name='dash',
+ *    .dash-background) for Blur my Shell v70+ detection; zero global '*' rules.
+ * ========================================================================= */
+
+.d2pd-dock {
+  background-color: transparent;
+}
+
+.d2pd-dock #d2pdBackground {
+  border-radius: 20px;
+}
+
+.d2pd-dock .overview-icon,
+.d2pd-dock .app-well-app {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.d2pd-dock .app-well-app:focus .overview-icon,
+.d2pd-dock .show-apps:focus .overview-icon {
+  border: 2px solid -st-accent-color;
+  border-radius: 12px;
+}
+
+.d2pd-dock .dash-separator {
+  width: 1px;
+  margin: 0px 4px;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.d2pd-dock .dash-label {
+  border-radius: 6px;
+}
+
+.d2pd-dock.d2pd-debug-visual,
+.d2pd-debug-visual {
+  border: 1px solid rgba(53, 132, 228, 0.85);
+  background-color: rgba(53, 132, 228, 0.14);
+}
+
+/* =========================================================================
+ * 2. TOP PANEL DASH STRIP — 8 Canonical Blocks (.d2pd-panel-*)
+ *    1:1 visual parity with dash-in-panel/stylesheet.css (L1–44) +
+ *    WCAG 2.2 AA Hardening (R4: A11Y-01..04).
+ * ========================================================================= */
+
+/* Isolation container class attached to DashButton (PanelMenu.Button) */
+#panel .d2pd-panel-dash-button {
+  -natural-hpadding: 0px;
+  -minimum-hpadding: 0px;
+  background-color: transparent;
+  border: 0px;
+}
+
+/* Block 1: Base App Icon & Show Apps Button (L1–11 parity) */
+.d2pd-panel-icon,
+.d2pd-panel-show-apps-button {
+  padding: 0px 3px;
+  border: 2px solid transparent;
+  border-left-width: 1px;
+  border-right-width: 1px;
+  border-radius: 6px;
+  background-color: transparent;
+  transition-duration: 150ms;
+}
+
+/* Block 2: Show Apps Button Leading Spacing (L13–16 parity) */
+.d2pd-panel-show-apps-button {
+  margin-right: 16px;
+  margin-left: 0px;
+}
+
+/* Block 3: Hover Feedback (L18–21 parity) & Keyboard Focus Ring (SC 2.4.7) */
+.d2pd-panel-icon:hover,
+.d2pd-panel-show-apps-button:hover {
+  background-color: rgba(142, 142, 142, 0.22);
+  box-shadow: 0 0 0 rgba(142, 142, 142, 0.5);
+}
+
+.d2pd-panel-icon:focus,
+.d2pd-panel-show-apps-button:focus {
+  border-color: -st-accent-color;
+  box-shadow: 0 0 0 st-transparentize(-st-accent-color, 0.5);
+}
+
+/* Block 4: Colored Running Indicator Dot (L23–25 parity, GNOME 47–51) */
+.d2pd-panel-icon-colored-dot {
+  background-color: -st-accent-color;
+}
+
+/* Block 5: Monochrome Focused App State (L27–29 parity + A11Y-02 AA border 6.52:1) */
+.d2pd-panel-focused-app {
+  background-color: rgba(142, 142, 142, 0.35);
+  border-color: #9a9996;
+  box-shadow: 0 0 0 rgba(142, 142, 142, 0.5);
+}
+
+/* Block 6: Accent Focused App State (L31–33 parity + A11Y-01 AA border 6.84:1) */
+.d2pd-panel-colored-focused-app {
+  border-color: #62a0ea;
+  box-shadow: 0 0 0 st-transparentize(-st-accent-color, 0.5);
+}
+
+/* Block 7: Demands Attention / Urgent State (L35–37 parity + A11Y-03 4.20:1 fill & 7.31:1 top edge) */
+.d2pd-panel-demands-attention-app {
+  background-color: rgba(246, 97, 81, 0.80);
+  border-color: #ff7b63;
+  border-top-width: 2px;
+  box-shadow: 0 0 0 rgba(246, 97, 81, 0.70);
+}
+
+/* Block 8: Favorites/Running Vertical Separator (L39–44 parity; hidden when panel-show-running=true) */
+.d2pd-panel-separator {
+  margin-right: 8px;
+  margin-left: 8px;
+  width: 1px;
+  background-color: rgba(142, 142, 142, 0.75);
+}
+
+/* =========================================================================
+ * 3. LIGHT TOPBAR CONTRAST HARDENING (.d2pd-topbar-light)
+ *    Applied by TopbarStyleManager when topbar relative luminance >= 0.179129.
+ *    Protects all 9 GNOME accent colors (including Yellow #c88800) & borders.
+ * ========================================================================= */
+
+.d2pd-topbar-light .d2pd-panel-icon-colored-dot {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.d2pd-topbar-light .d2pd-panel-focused-app {
+  background-color: rgba(142, 142, 142, 0.25);
+  border-color: #5e5c64;
+  box-shadow: 0 0 0 rgba(94, 92, 100, 0.35);
+}
+
+.d2pd-topbar-light .d2pd-panel-colored-focused-app {
+  background-color: rgba(28, 113, 216, 0.22);
+  border-color: #1c71d8;
+  box-shadow: 0 0 0 rgba(28, 113, 216, 0.30);
+}
+
+.d2pd-topbar-light .d2pd-panel-demands-attention-app {
+  background-color: rgba(192, 28, 40, 0.22);
+  border-color: #c01c28;
+  border-top-width: 2px;
+  box-shadow: 0 0 0 rgba(192, 28, 40, 0.28);
+}
+
+.d2pd-topbar-light .d2pd-panel-separator {
+  background-color: rgba(110, 109, 116, 0.90);
+}
+
+/* =========================================================================
+ * 4. OVERVIEW TOPBAR TRANSPARENCY (Class-Based; Zero Inline Main.panel.style)
+ * ========================================================================= */
+
+#panelBox #panel.d2pd-topbar-overview-transparent {
+  border: 0px;
+  background-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* =========================================================================
+ * 5. GNOME SHELL 46 ACCENT FALLBACK (.d2pd-gnome46)
+ *    Prevents St-WARNING on GNOME 46 where -st-accent-color is unavailable.
+ * ========================================================================= */
+
+.d2pd-gnome46 .d2pd-panel-icon-colored-dot {
+  background-color: #3584e4;
+}
+
+.d2pd-gnome46 .d2pd-panel-colored-focused-app {
+  border-color: #62a0ea;
+  box-shadow: 0 0 0 rgba(53, 132, 228, 0.5);
+}
+
+.d2pd-gnome46.d2pd-topbar-light .d2pd-panel-colored-focused-app {
+  background-color: rgba(28, 113, 216, 0.22);
+  border-color: #1c71d8;
+  box-shadow: 0 0 0 rgba(53, 132, 228, 0.30);
+}
+
+.d2pd-gnome46 .d2pd-panel-icon:focus,
+.d2pd-gnome46 .d2pd-panel-show-apps-button:focus,
+.d2pd-gnome46.d2pd-dock .app-well-app:focus .overview-icon,
+.d2pd-gnome46.d2pd-dock .show-apps:focus .overview-icon {
+  border-color: #3584e4;
+  box-shadow: 0 0 0 rgba(53, 132, 228, 0.5);
+}
+
+/* =========================================================================
+ * 6. HIGH-CONTRAST ACCESSIBILITY OVERRIDES (.d2pd-high-contrast)
+ *    Toggled via org.gnome.desktop.a11y.interface high-contrast (WCAG AAA).
+ * ========================================================================= */
+
+.d2pd-high-contrast .d2pd-panel-icon:hover,
+.d2pd-high-contrast .d2pd-panel-show-apps-button:hover {
+  border: 2px solid #ffffff;
+}
+
+.d2pd-high-contrast .d2pd-panel-focused-app,
+.d2pd-high-contrast .d2pd-panel-colored-focused-app {
+  border: 2px solid #78aeed;
+  box-shadow: none;
+}
+
+.d2pd-high-contrast .d2pd-panel-icon-colored-dot {
+  background-color: #78aeed;
+}
+
+.d2pd-high-contrast .d2pd-panel-demands-attention-app {
+  border: 2px solid #ff6b6b;
+  box-shadow: none;
+}
+
+.d2pd-high-contrast .d2pd-panel-separator {
+  width: 2px;
+  background-color: #ffffff;
+}
+
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-icon:hover,
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-show-apps-button:hover {
+  border: 2px solid #000000;
+}
+
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-focused-app,
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-colored-focused-app {
+  border: 2px solid #1a5fb4;
+  box-shadow: none;
+}
+
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-icon-colored-dot {
+  background-color: #1a5fb4;
+}
+
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-demands-attention-app {
+  border: 2px solid #c01c28;
+  box-shadow: none;
+}
+
+.d2pd-high-contrast.d2pd-topbar-light .d2pd-panel-separator {
+  width: 2px;
+  background-color: #000000;
+}
+
+/* =========================================================================
+ * 7. REDUCED MOTION OVERRIDE (.d2pd-reduced-motion — WCAG 2.2 SC 2.3.3)
+ *    Applied when org.gnome.desktop.interface enable-animations is false.
+ * ========================================================================= */
+
+.d2pd-reduced-motion .d2pd-panel-icon,
+.d2pd-reduced-motion .d2pd-panel-show-apps-button,
+.d2pd-reduced-motion.d2pd-panel-dash-button .d2pd-panel-icon,
+.d2pd-reduced-motion.d2pd-panel-dash-button .d2pd-panel-show-apps-button {
+  transition-duration: 0ms;
+}

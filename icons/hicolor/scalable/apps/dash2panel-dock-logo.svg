@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Official Pure-Vector Brand Emblem (128x128 Full-Color SVG)
+  Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Dash2Panel Dock Emblem</title>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#192338"/>
+      <stop offset="55%" stop-color="#1e2d4d"/>
+      <stop offset="100%" stop-color="#16384b"/>
+    </linearGradient>
+    <linearGradient id="waveBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3584e4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#2190a4" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="waveTeal" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5bc8af" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#3584e4" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="heroTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#62a0ea"/>
+      <stop offset="100%" stop-color="#1c71d8"/>
+    </linearGradient>
+    <linearGradient id="tealTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5bc8af"/>
+      <stop offset="100%" stop-color="#2190a4"/>
+    </linearGradient>
+    <linearGradient id="amberTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8e45c"/>
+      <stop offset="100%" stop-color="#e5a50a"/>
+    </linearGradient>
+    <linearGradient id="coralTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f66151"/>
+      <stop offset="100%" stop-color="#c01c28"/>
+    </linearGradient>
+    <linearGradient id="mintTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8ff0a4"/>
+      <stop offset="100%" stop-color="#26a269"/>
+    </linearGradient>
+    <clipPath id="squircleClip">
+      <rect x="8" y="8" width="112" height="112" rx="24" ry="24"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer soft vector elevation halo -->
+  <rect x="8" y="10" width="112" height="112" rx="24" fill="#0d1320" fill-opacity="0.45"/>
+
+  <!-- Main Adwaita squircle desktop viewport -->
+  <g clip-path="url(#squircleClip)">
+    <rect x="8" y="8" width="112" height="112" fill="url(#bgGrad)"/>
+
+    <!-- Abstract dual-surface wallpaper curves -->
+    <path d="M8 78 C36 52, 74 96, 120 58 L120 120 L8 120 Z" fill="url(#waveBlue)"/>
+    <path d="M8 46 C44 64, 82 32, 120 66 L120 120 L8 120 Z" fill="url(#waveTeal)"/>
+
+    <!-- Surface 1: Native Top Panel Dash Strip -->
+    <rect x="8" y="8" width="112" height="24" fill="#141820" fill-opacity="0.92"/>
+    <line x1="8" y1="32" x2="120" y2="32" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+
+    <!-- Top Panel: Show Apps 3x3 symbolic micro-grid -->
+    <g fill="#f6f5f4" fill-opacity="0.92">
+      <rect x="18" y="15" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="21.8" y="15" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="25.6" y="15" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="18" y="18.8" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="21.8" y="18.8" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="25.6" y="18.8" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="18" y="22.6" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="21.8" y="22.6" width="2.4" height="2.4" rx="0.6"/>
+      <rect x="25.6" y="22.6" width="2.4" height="2.4" rx="0.6"/>
+    </g>
+
+    <!-- Top Panel: Focused Running App Highlight (.d2pd-panel-colored-focused-app) -->
+    <rect x="35" y="12.5" width="14" height="15" rx="4" fill="#3584e4" fill-opacity="0.45" stroke="#62a0ea" stroke-opacity="0.7" stroke-width="1"/>
+    <rect x="38" y="15.5" width="8" height="8" rx="2" fill="url(#heroTile)"/>
+    <rect x="39" y="25.5" width="6" height="1.8" rx="0.9" fill="#62a0ea"/>
+
+    <!-- Top Panel: Second & Third Running Apps -->
+    <rect x="53" y="15.5" width="8" height="8" rx="2" fill="url(#tealTile)"/>
+    <circle cx="57" cy="26.4" r="1.2" fill="#62a0ea"/>
+
+    <rect x="65" y="15.5" width="8" height="8" rx="2" fill="url(#amberTile)"/>
+    <circle cx="69" cy="26.4" r="1.2" fill="#62a0ea" fill-opacity="0.66"/>
+
+    <!-- Top Panel: Right-aligned Date/Clock Pill (panel-move-date=true) -->
+    <rect x="92" y="17.5" width="18" height="5" rx="2.5" fill="#f6f5f4" fill-opacity="0.88"/>
+
+    <!-- Center Subtle Dual-Surface Bridge Arc (Parabolic Magnification Hint) -->
+    <path d="M26 84 Q64 58 102 84" fill="none" stroke="#62a0ea" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+    <!-- Surface 2: Floating Glass Bottom Dock (symmetric around x=64) -->
+    <rect x="14" y="84" width="100" height="26" rx="13" fill="#181b24" fill-opacity="0.86" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.2"/>
+
+    <!-- Dock Tile 1 (Far Left, 12x12) -->
+    <rect x="21" y="90" width="12" height="12" rx="3.2" fill="url(#coralTile)"/>
+    <!-- Dock Tile 2 (Mid-Left, 14x14, slight parabolic rise) -->
+    <rect x="36" y="86.5" width="14" height="14" rx="3.8" fill="url(#tealTile)"/>
+    <circle cx="43" cy="105.2" r="1.4" fill="#ffffff" fill-opacity="0.9"/>
+    <!-- Dock Tile 3 (Center Hero, 22x22 — Magnified & Raised Cosine Bell Peak) -->
+    <rect x="53" y="75.5" width="22" height="22" rx="5.5" fill="#0d1320" fill-opacity="0.35"/>
+    <rect x="53" y="74" width="22" height="22" rx="5.5" fill="url(#heroTile)" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/>
+    <!-- Crisp inner dual-surface glyph centered at x=64 -->
+    <rect x="58" y="78.5" width="12" height="2.4" rx="1.2" fill="#ffffff"/>
+    <circle cx="64" cy="84.8" r="1.7" fill="#5bc8af"/>
+    <rect x="60" y="89" width="8" height="2.4" rx="1.2" fill="#ffffff" fill-opacity="0.95"/>
+    <rect x="60" y="104.2" width="8" height="2.6" rx="1.3" fill="#62a0ea"/>
+
+    <!-- Dock Tile 4 (Mid-Right, 14x14, slight parabolic rise) -->
+    <rect x="78" y="86.5" width="14" height="14" rx="3.8" fill="url(#amberTile)"/>
+    <circle cx="85" cy="105.2" r="1.4" fill="#ffffff" fill-opacity="0.9"/>
+    <!-- Dock Tile 5 (Far Right, 12x12) -->
+    <rect x="95" y="90" width="12" height="12" rx="3.2" fill="url(#mintTile)"/>
+  </g>
+
+  <!-- Crisp outer Adwaita specular rim -->
+  <rect x="8.5" y="8.5" width="111" height="111" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1"/>
+</svg>

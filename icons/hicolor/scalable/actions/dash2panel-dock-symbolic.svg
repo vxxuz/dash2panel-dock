@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Brand Dual-Surface Symbolic Icon (16x16 GNOME HIG)
+  Copyright (C) 2026 vxxuz and dash2panel-dock contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Dash2Panel Dock</title>
+  <g fill="#2e3436">
+    <!-- Unified screen frame with prominent Top Panel Dash strip -->
+    <path d="M3 1.5C1.892 1.5 1 2.392 1 3.5v9c0 1.108.892 2 2 2h10c1.108 0 2-.892 2-2v-9c0-1.108-.892-2-2-2H3zm0 3.75h10V12.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V5.25z"/>
+    <!-- Elevated floating Bottom Dock pill with center magnified app tile -->
+    <rect x="3.75" y="9.5" width="8.5" height="2.25" rx="1.125"/>
+    <rect x="6.85" y="7.5" width="2.3" height="2.3" rx="0.6"/>
+  </g>
+</svg>

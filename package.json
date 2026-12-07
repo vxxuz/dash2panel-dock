@@ -1,0 +1,26 @@
+{
+  "name": "dash2panel-dock",
+  "version": "1.0.0",
+  "description": "Unified animated dock and native top-panel dash for GNOME Shell 46-51",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "author": "vxxuz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vxxuz/dash2panel-dock.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vxxuz/dash2panel-dock/issues"
+  },
+  "homepage": "https://github.com/vxxuz/dash2panel-dock#readme",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "./tools/run-unit-tests.sh",
+    "check": "make check xml-lint check-settings check-license",
+    "pack": "./tools/package.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5"
+  }
+}

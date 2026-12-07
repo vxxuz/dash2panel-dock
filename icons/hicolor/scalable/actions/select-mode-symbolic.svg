@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Dash2Panel Dock — Select Surface Mode Symbolic Icon (16x16 GNOME HIG)
+  Original concept derived from dash2dock-lite, Copyright (C) 2022-2026 icedman
+  Standardized and redrawn 2026 by vxxuz for dash2panel-dock
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Select Mode</title>
+  <g fill="#2e3436">
+    <path d="M2.5 1.5A1.5 1.5 0 0 0 1 3v4.5A1.5 1.5 0 0 0 2.5 9H7a1.5 1.5 0 0 0 1.5-1.5V3A1.5 1.5 0 0 0 7 1.5H2.5zm0 1.5H7v4.5H2.5V3z"/>
+    <rect x="9.5" y="1.5" width="5.5" height="5.5" rx="1.25"/>
+    <rect x="1" y="10.5" width="5.5" height="4" rx="1"/>
+    <path d="M9.5 10.5A1.5 1.5 0 0 0 8 12v1a1.5 1.5 0 0 0 1.5 1.5h4A1.5 1.5 0 0 0 15 13v-1a1.5 1.5 0 0 0-1.5-1.5h-4zm0 1.5h4v1h-4v-1z"/>
+  </g>
+</svg>
