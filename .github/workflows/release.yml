@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install toolchain (XML, GLib, GJS)
+      - name: Install toolchain (XML, GLib, GJS, cairo/pango typelibs)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libxml2-utils libglib2.0-bin gjs gir1.2-freedesktop gir1.2-pango-1.0
@@ -35,7 +35,7 @@ jobs:
           cache: 'npm'
 
       - name: Install ESLint 9 devDependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Verify Git Tag matches metadata.json version-name & package.json version
         run: |
@@ -49,7 +49,8 @@ jobs:
       - name: Run Mandatory Pre-Release Quality Gates (L1-L3)
         run: |
           bash -n install.sh tools/*.sh
-          PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py && rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
+          PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py
+          rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
           make build
           make check
           make xml-lint
@@ -67,6 +68,7 @@ jobs:
           cat dist/SHA256SUMS
 
       - name: Publish GitHub Release with Checksums
+        # Pinned to immutable 40-char commit SHA for v2.6.2
         uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           name: Dash2Panel Dock ${{ github.ref_name }}

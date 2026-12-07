@@ -46,7 +46,7 @@ Usage:
 Options:
   --local [ZIP_OR_DIR]   Install from a local .zip bundle or repository checkout
                          (defaults to script directory when argument is omitted)
-  --version <TAG>        Download and install a specific GitHub release tag (e.g. v1.0.0)
+  --version <TAG>        Download and install a specific GitHub release tag (e.g. v1.0.1)
   --disable-legacy       Disable dash2dock-lite and dash-in-panel before enabling
   --migrate              Run non-destructive dconf migration (implies --disable-legacy prompt)
   --yes, -y              Non-interactive mode (accept defaults / conflict disable)
@@ -68,7 +68,7 @@ parse_args() {
         ;;
       --version)
         if [[ $# -lt 2 ]]; then
-          log_err "--version requires a release tag (e.g. v1.0.0)"
+          log_err "--version requires a release tag (e.g. v1.0.1)"
           exit 2
         fi
         RELEASE_VERSION="$2"
@@ -122,7 +122,7 @@ check_gnome_version() {
     return 0
   fi
   local ver major
-  ver="$(gnome-shell --version 2>/dev/null | awk '{print $3}' || true)"
+  ver="$(LC_ALL=C gnome-shell --version 2>/dev/null | awk '{print $3}' || true)"
   major="${ver%%.*}"
   if [[ -z "${major}" || ! "${major}" =~ ^[0-9]+$ ]]; then
     log_warn "Could not parse GNOME Shell version ('${ver}'); continuing."
@@ -145,7 +145,7 @@ extension_is_active() {
     return 1
   fi
   local state
-  state="$(gnome-extensions info "${ext_uuid}" 2>/dev/null | sed -n 's/^ *State: *//p' || true)"
+  state="$(LC_ALL=C gnome-extensions info "${ext_uuid}" 2>/dev/null | sed -n 's/^ *State: *//p' || true)"
   [[ "${state}" == "ENABLED" || "${state}" == "ACTIVE" || "${state}" == "INITIALIZED" ]]
 }
 

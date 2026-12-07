@@ -102,7 +102,7 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 state() {
-  gnome-extensions info "${UUID}" 2>/dev/null | sed -n 's/^ *State: *//p' || true
+  LC_ALL=C gnome-extensions info "${UUID}" 2>/dev/null | sed -n 's/^ *State: *//p' || true
 }
 
 wait_toggle() {

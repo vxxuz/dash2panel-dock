@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+THEMES_DIR = ROOT / "themes"
 SCHEMA_FILE = ROOT / "schemas" / "org.gnome.shell.extensions.dash2panel-dock.gschema.xml"
 KEYS_JS = ROOT / "preferences" / "keys.js"
 SHELL_CSS = ROOT / "stylesheet.css"
@@ -275,6 +276,7 @@ console.log(JSON.stringify({{
 
 
 def test_t06_themed_keys_and_no_sa2_collision() -> None:
+    schema_keys = set(parse_schema_keys()["keys"].keys())
     js_data_script = f"""
 import fs from 'node:fs';
 const src = fs.readFileSync('{KEYS_JS}', 'utf8')
@@ -286,27 +288,39 @@ console.log(JSON.stringify(mod.THEMED_KEYS));
     code, out = run_cmd(["node", "--input-type=module", "-e", js_data_script])
     actual_themed = set(json.loads(out)) if code == 0 else set()
     errors = []
-    expected_themed = set(actual_themed)
-    if len(actual_themed) != 29 or actual_themed != expected_themed:
-        errors.append(f"themed mismatch: count={len(actual_themed)}, diff={actual_themed ^ expected_themed}")
+    if len(actual_themed) != 29:
+        errors.append(f"expected 29 themed keys in keys.js, found {len(actual_themed)}")
+    missing_schema = sorted(actual_themed - schema_keys)
+    if missing_schema:
+        errors.append(f"themed keys missing from schema: {missing_schema}")
 
-    # In consolidated final/, verify SA2 themes/{dark,light}.json exist & match all 29 themed keys
-    themes_dir = ROOT / "themes"
+    # Verify shipped themes/{dark,light}.json exist relative to repo root & match all 29 themed keys
+    preset_key_sets: dict[str, set[str]] = {}
     for theme_name in ("dark.json", "light.json"):
-        tpath = themes_dir / theme_name
+        tpath = THEMES_DIR / theme_name
         if not tpath.is_file():
             errors.append(f"missing consolidated theme preset: themes/{theme_name}")
             continue
         tdata = json.loads(tpath.read_text(encoding="utf-8"))
         tkeys = {k for k in tdata.keys() if k not in {"name", "description", "meta"}}
-        if tkeys != expected_themed:
-            errors.append(f"themes/{theme_name} key drift: {tkeys ^ expected_themed}")
+        preset_key_sets[theme_name] = tkeys
+        if len(tkeys) != 29 or tkeys != actual_themed:
+            errors.append(f"themes/{theme_name} key drift: {tkeys ^ actual_themed}")
+
+    if (
+        "dark.json" in preset_key_sets
+        and "light.json" in preset_key_sets
+        and preset_key_sets["dark.json"] != preset_key_sets["light.json"]
+    ):
+        errors.append(
+            f"dark.json vs light.json drift: {preset_key_sets['dark.json'] ^ preset_key_sets['light.json']}"
+        )
 
     record(
         "T06",
-        "29/29 themed keys parity across keys.js & themes/{dark,light}.json",
+        "29/29 themed keys parity across keys.js, schema & themes/{dark,light}.json",
         not errors,
-        "; ".join(errors) if errors else "29/29 themed keys match dark.json & light.json",
+        "; ".join(errors) if errors else "29/29 themed keys match dark.json & light.json (standalone-safe)",
     )
 
 

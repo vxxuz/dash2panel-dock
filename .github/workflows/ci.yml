@@ -38,12 +38,13 @@ jobs:
           cache: 'npm'
 
       - name: Install ESLint 9 devDependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Shell & Python script syntax check
         run: |
           bash -n install.sh tools/*.sh
-          PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py && rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
+          PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py
+          rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
 
       - name: L1a — ESM Syntax Check
         run: make check
@@ -60,7 +61,7 @@ jobs:
       - name: L1e — GPLv3 SPDX, LICENSE SHA-256 & Zero-PNG Gate
         run: make check-license
 
-      - name: L1f — Static Panel, Schema, Prefs & SVG Audit
+      - name: L1f — SA3 Static Audit & 4-Way Consistency
         run: python3 -B tests/sa3_static_audit.py
 
       - name: L2 — ESLint 9 Flat Config (Zero Error)
@@ -75,7 +76,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install GJS runtime
+      - name: Install GJS runtime & cairo/pango typelibs
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends gjs gir1.2-freedesktop gir1.2-pango-1.0
@@ -129,7 +130,8 @@ jobs:
       - name: Install GNOME Shell & headless test runtime
         run: |
           dnf install -y --setopt=install_weak_deps=False \
-            gnome-shell gjs glib2 dbus-daemon python3 make findutils grep sed gawk
+            gnome-shell gjs glib2 dbus-daemon python3 make findutils grep sed gawk \
+            mesa-dri-drivers mesa-libEGL
 
       - name: Verify dual-packer parity (gnome-extensions pack == python3 zipfile)
         run: ./tools/package.sh --verify-fallback
@@ -138,4 +140,11 @@ jobs:
         run: make install
 
       - name: Run 3-profile headless smoke with D2PD_SMOKE_STRICT_LEAKS=1
-        run: D2PD_SMOKE_STRICT_LEAKS=1 ./tools/smoke-shell.sh --all-profiles 5
+        run: |
+          XDG_RUNTIME_DIR="$(mktemp -d)"
+          trap 'rm -rf "${XDG_RUNTIME_DIR}"' EXIT
+          chmod 0700 "${XDG_RUNTIME_DIR}"
+          export XDG_RUNTIME_DIR
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export D2PD_SMOKE_STRICT_LEAKS=1
+          ./tools/smoke-shell.sh --all-profiles 5

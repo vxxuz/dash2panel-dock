@@ -29,12 +29,19 @@ import {
   LOG_PREFIX,
 } from './constants.js';
 
+let GObject = null;
 let Gio = null;
 let GioUnix = null;
 let GLib = null;
 let St = null;
 let Clutter = null;
 let Config = null;
+
+try {
+  GObject = (await import('gi://GObject')).default;
+} catch (_err) {
+  // GObject unavailable in non-GJS environments
+}
 
 try {
   Gio = (await import('gi://Gio')).default;
@@ -75,6 +82,8 @@ try {
 const ORIENT_HORIZONTAL = Clutter?.Orientation?.HORIZONTAL ?? 0;
 const ORIENT_VERTICAL = Clutter?.Orientation?.VERTICAL ?? 1;
 const META_MAXIMIZE_BOTH = 3;
+const GUARDED_NODES_PROP = '_d2pdGuardedNodes';
+const _destroyingActors = new WeakSet();
 
 /**
  * Parse GNOME Shell major version from Config.PACKAGE_VERSION or a provided string.
@@ -313,18 +322,145 @@ export function getAppId(appwell) {
 }
 
 /**
- * Check whether an actor is null or already marked as destroying.
+ * Check whether a GJS GObject wrapper points to an already-disposed or
+ * finalized native GObject without emitting any Gjs-CRITICAL log.
+ *
+ * @param {unknown} obj
+ * @returns {boolean}
+ */
+export function isDisposedGObject(obj) {
+  if (!obj || typeof obj !== 'object' || !GObject?.Object) return false;
+  try {
+    if (!(obj instanceof GObject.Object)) return false;
+    const tag = GObject.Object.prototype.toString.call(obj);
+    return tag.includes('(DISPOSED)') || tag.includes('FINALIZED');
+  } catch (_err) {
+    return false;
+  }
+}
+
+function _markNodeDestroying(node) {
+  if (!node || typeof node !== 'object') return;
+  _destroyingActors.add(node);
+  if (Object.prototype.hasOwnProperty.call(node, DESTROY_FLAG)) {
+    const desc = Object.getOwnPropertyDescriptor(node, DESTROY_FLAG);
+    if (desc?.writable) {
+      node[DESTROY_FLAG] = true;
+    }
+    return;
+  }
+  if (!isDisposedGObject(node) && Object.isExtensible(node)) {
+    node[DESTROY_FLAG] = true;
+  }
+}
+
+function _getOwnGuardedNodes(actor) {
+  if (!actor || typeof actor !== 'object') return null;
+  if (!Object.prototype.hasOwnProperty.call(actor, GUARDED_NODES_PROP)) {
+    return null;
+  }
+  const nodes = actor[GUARDED_NODES_PROP];
+  return Array.isArray(nodes) || nodes instanceof Set ? nodes : null;
+}
+
+function _captureDashItemNodes(item) {
+  const appwell = item.child ?? null;
+  const appwellLive = Boolean(appwell && !isDisposedGObject(appwell));
+  const appwellChild = appwellLive ? (appwell.child ?? null) : null;
+  const baseIcon = (appwellLive ? appwell.icon : null) ?? item.icon ?? null;
+  const baseIconLive = Boolean(baseIcon && !isDisposedGObject(baseIcon));
+  const iconBin = baseIconLive ? (baseIcon._iconBin ?? null) : null;
+  const iconBinLive = Boolean(iconBin && !isDisposedGObject(iconBin));
+  const stIcon =
+    (baseIconLive ? baseIcon.icon : null) ??
+    (iconBinLive ? iconBin.child : null) ??
+    item._icon ??
+    null;
+
+  return {
+    appwell,
+    appwellLive,
+    appwellChild,
+    baseIcon,
+    baseIconLive,
+    iconBin,
+    iconBinLive,
+    stIcon,
+  };
+}
+
+function _connectDestroySignal(node, handler) {
+  if (!node || isDisposedGObject(node) || typeof node.connect !== 'function') {
+    return;
+  }
+  if (GObject?.Object && node instanceof GObject.Object) {
+    const gtype = node.constructor?.$gtype;
+    if (gtype && GObject.signal_lookup('destroy', gtype) === 0) {
+      return;
+    }
+  }
+  node.connect('destroy', handler);
+}
+
+function _wrapCreateIconTexture(
+  item,
+  appwell,
+  baseIcon,
+  iconBin,
+  registerLiveNode
+) {
+  if (
+    !baseIcon ||
+    isDisposedGObject(baseIcon) ||
+    typeof baseIcon._createIconTexture !== 'function' ||
+    baseIcon[CREATE_ICON_GUARDED_FLAG]
+  ) {
+    return;
+  }
+  baseIcon[CREATE_ICON_GUARDED_FLAG] = true;
+  const origCreateIconTexture = baseIcon._createIconTexture;
+  baseIcon._createIconTexture = function (size) {
+    if (
+      isActorDestroying(this) ||
+      isActorDestroying(item) ||
+      (appwell && isActorDestroying(appwell)) ||
+      (iconBin && isActorDestroying(iconBin)) ||
+      (this._iconBin && isActorDestroying(this._iconBin))
+    ) {
+      return;
+    }
+    const result = origCreateIconTexture.call(this, size);
+    const createdIcon =
+      (!isDisposedGObject(this) ? this.icon : null) ??
+      (iconBin && !isDisposedGObject(iconBin) ? iconBin.child : null) ??
+      (this._iconBin && !isDisposedGObject(this._iconBin)
+        ? this._iconBin.child
+        : null) ??
+      null;
+    registerLiveNode(createdIcon);
+    return result;
+  };
+}
+
+/**
+ * Check whether an actor is null, marked as destroying, or already disposed.
  *
  * @param {object|null|undefined} actor
  * @returns {boolean}
  */
 export function isActorDestroying(actor) {
-  return Boolean(!actor || actor[DESTROY_FLAG]);
+  if (!actor) return true;
+  if (typeof actor !== 'object') return false;
+  if (_destroyingActors.has(actor) || actor[DESTROY_FLAG] === true) {
+    return true;
+  }
+  return isDisposedGObject(actor);
 }
 
 /**
  * Mark an actor and its entire icon/child subtree as destroying before
- * clutter_actor_destroy_all_children() runs (prevents Mutter 51.1 SIGABRT).
+ * clutter_actor_destroy_all_children() runs (prevents Mutter 51.1 SIGABRT)
+ * without accessing C getters or methods on already-disposed GObjects.
  *
  * @param {object|null|undefined} actor
  * @param {Set<object>} [visited]
@@ -339,15 +475,30 @@ export function markActorTreeDestroying(
     return;
   }
   visited.add(actor);
-  actor[DESTROY_FLAG] = true;
+  _markNodeDestroying(actor);
 
-  const appwell = actor.child ?? null;
-  const baseIcon = appwell?.icon ?? actor.icon ?? null;
-  const iconBin = baseIcon?._iconBin ?? null;
-  const stIcon = baseIcon?.icon ?? iconBin?.child ?? actor._icon ?? null;
+  const guardedNodes = _getOwnGuardedNodes(actor);
+  if (guardedNodes) {
+    for (const node of guardedNodes) {
+      if (node && typeof node === 'object') {
+        _markNodeDestroying(node);
+        if (!visited.has(node) && depth < 8) {
+          markActorTreeDestroying(node, visited, depth + 1);
+        }
+      }
+    }
+  }
+
+  if (isDisposedGObject(actor)) {
+    return;
+  }
+
+  const { appwell, appwellChild, baseIcon, iconBin, stIcon } =
+    _captureDashItemNodes(actor);
 
   const directNodes = [
     appwell,
+    appwellChild,
     actor._appwell,
     actor._grid,
     actor._dashContainer,
@@ -379,59 +530,84 @@ export function markActorTreeDestroying(
 
 /**
  * Unified idempotent anti-SIGABRT guard for Mutter 51.1 Clutter destroy invariants.
- * Prevents BaseIcon._createIconTexture() from re-inserting an St.Icon into _iconBin
- * while clutter_actor_destroy_all_children() is tearing down the item hierarchy.
+ * Pre-captures live child references at registration time so 'destroy' callbacks
+ * never read C GObject properties or get_children() on disposed children
+ * (Mutter 51.2), while blocking re-entrant BaseIcon._createIconTexture() calls
+ * during clutter_actor_destroy_all_children().
  *
  * @param {object} item DashItemContainer | ShowAppsIcon | DockItemContainer
  */
 export function guardDashItemDestroy(item) {
-  if (!item || item[DESTROY_GUARDED_FLAG]) return;
+  if (!item || typeof item !== 'object') return;
+  if (isDisposedGObject(item)) {
+    _markNodeDestroying(item);
+    return;
+  }
+  if (item[DESTROY_GUARDED_FLAG]) return;
   item[DESTROY_GUARDED_FLAG] = true;
-  if (item[DESTROY_FLAG] !== true) {
-    item[DESTROY_FLAG] = false;
+
+  const {
+    appwell,
+    appwellLive,
+    appwellChild,
+    baseIcon,
+    baseIconLive,
+    iconBin,
+    iconBinLive,
+    stIcon,
+  } = _captureDashItemNodes(item);
+
+  const guardedNodes = [];
+  const registerLiveNode = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (!guardedNodes.includes(node)) {
+      guardedNodes.push(node);
+    }
+    if (
+      !isDisposedGObject(node) &&
+      Object.isExtensible(node) &&
+      node[DESTROY_FLAG] !== true
+    ) {
+      node[DESTROY_FLAG] = false;
+    }
+  };
+
+  registerLiveNode(item);
+  registerLiveNode(appwell);
+  registerLiveNode(appwellChild);
+  registerLiveNode(baseIcon);
+  registerLiveNode(iconBin);
+  registerLiveNode(stIcon);
+
+  if (Object.isExtensible(item)) {
+    item[GUARDED_NODES_PROP] = guardedNodes;
   }
 
-  const appwell = item.child ?? null;
-  const baseIcon = appwell?.icon ?? item.icon ?? null;
-  const iconBin = baseIcon?._iconBin ?? null;
-
   const markDestroying = () => {
-    markActorTreeDestroying(item);
+    for (const node of guardedNodes) {
+      _markNodeDestroying(node);
+    }
+    const storedNodes = _getOwnGuardedNodes(item);
+    if (storedNodes && storedNodes !== guardedNodes) {
+      for (const node of storedNodes) {
+        _markNodeDestroying(node);
+      }
+    }
   };
 
   try {
-    if (typeof item.connect === 'function') {
-      item.connect('destroy', markDestroying);
+    _connectDestroySignal(item, markDestroying);
+    if (appwellLive) {
+      _connectDestroySignal(appwell, markDestroying);
     }
-    if (typeof appwell?.connect === 'function') {
-      appwell.connect('destroy', markDestroying);
+    if (baseIconLive) {
+      _connectDestroySignal(baseIcon, markDestroying);
     }
-    if (typeof baseIcon?.connect === 'function') {
-      baseIcon.connect('destroy', markDestroying);
-    }
-    if (typeof iconBin?.connect === 'function') {
-      iconBin.connect('destroy', markDestroying);
+    if (iconBinLive) {
+      _connectDestroySignal(iconBin, markDestroying);
     }
 
-    if (
-      baseIcon &&
-      typeof baseIcon._createIconTexture === 'function' &&
-      !baseIcon[CREATE_ICON_GUARDED_FLAG]
-    ) {
-      baseIcon[CREATE_ICON_GUARDED_FLAG] = true;
-      const origCreateIconTexture = baseIcon._createIconTexture;
-      baseIcon._createIconTexture = function (size) {
-        if (
-          this[DESTROY_FLAG] ||
-          item[DESTROY_FLAG] ||
-          appwell?.[DESTROY_FLAG] ||
-          this._iconBin?.[DESTROY_FLAG]
-        ) {
-          return;
-        }
-        return origCreateIconTexture.call(this, size);
-      };
-    }
+    _wrapCreateIconTexture(item, appwell, baseIcon, iconBin, registerLiveNode);
   } catch (err) {
     console.error(`${LOG_PREFIX} compat guardDashItemDestroy`, err);
   }
@@ -602,7 +778,7 @@ export function getDashBox(dash) {
 }
 
 export function getDashContainer(dash) {
-  if (!dash) return null;
+  if (!dash || isDisposedGObject(dash)) return null;
   return dash._dashContainer ?? dash.last_child ?? null;
 }
 
@@ -623,10 +799,11 @@ export function getDashBackground(dash) {
  * @returns {object|null}
  */
 export function getAppFromDashElement(element) {
-  if (!element) return null;
+  if (!element || isDisposedGObject(element)) return null;
+  const child = element.child ?? null;
+  const childLive = Boolean(child && !isDisposedGObject(child));
   return (
-    element.child?.app ??
-    element.child?._delegate?.app ??
+    (childLive ? (child.app ?? child._delegate?.app) : null) ??
     element.app ??
     null
   );
@@ -749,7 +926,7 @@ export function setupDashProxy(dash) {
       dash._createAppItem = function (app) {
         const item = origCreateAppItem.call(this, app);
         this.opacity = 0;
-        if (item?.child) {
+        if (item && !isDisposedGObject(item) && item.child) {
           item.child.visible = false;
         }
         guardDashItemDestroy(item);
@@ -805,7 +982,7 @@ export function setDashLayoutDirection(dash, isRtl) {
  * @param {object|null} [state] Persistent tracker { hiddenChild: null }
  */
 export function setOverviewDashVisibility(overviewDash, show, state = null) {
-  if (!overviewDash) return;
+  if (!overviewDash || isDisposedGObject(overviewDash)) return;
   try {
     overviewDash.opacity = show ? 255 : 0;
 

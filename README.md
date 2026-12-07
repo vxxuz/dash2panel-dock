@@ -54,7 +54,7 @@ With automatic legacy conflict disabling and non-destructive settings migration:
 From a GitHub release tag (supports `--dry-run`, `--yes`, `--version <tag>`):
 
 ```bash
-./install.sh --version v1.0.0 --disable-legacy --migrate
+./install.sh --version v1.0.1 --disable-legacy --migrate
 ```
 
 ### Option 2 — Build & Install via `Makefile` (Zero `zip` Binary Required)
@@ -106,7 +106,7 @@ gnome-extensions enable dash2dock-lite@icedman.github.com   # or dash-in-panel@f
 npm ci
 
 # Run L1-L4 gates (schema compile, ESM syntax, XML/SVG lint, 4-way settings,
-# GPLv3 compliance, ESLint 9, 8 GJS unit suites (141 assertions), and dual-packer audit)
+# GPLv3 compliance, ESLint 9, 8 GJS unit suites / 141+ assertions, and dual-packer audit)
 make check-all
 
 # Run L5 headless GNOME Shell smoke & strict leak test (requires local gnome-shell)

@@ -958,7 +958,7 @@ async function main() {
                 'migration-state JSON stamp matches',
             );
 
-            // themePresets.js validates shipped themes/{dark,light}.json payloads + handles corrupt JSON
+            // themePresets.js validates shipped themes/{dark,light}.json directly + handles corrupt JSON
             const repoRoot = GLib.path_get_dirname(GLib.path_get_dirname(
                 Gio.File.new_for_uri(import.meta.url).get_path(),
             ));
@@ -966,11 +966,11 @@ async function main() {
             const lightPath = GLib.build_filenamev([repoRoot, 'themes', 'light.json']);
             const [, darkBytes] = Gio.File.new_for_path(darkPath).load_contents(null);
             const [, lightBytes] = Gio.File.new_for_path(lightPath).load_contents(null);
-            const darkJson = new TextDecoder().decode(darkBytes);
-            const lightJson = new TextDecoder().decode(lightBytes);
+            const darkJsonText = new TextDecoder().decode(darkBytes);
+            const lightJsonText = new TextDecoder().decode(lightBytes);
 
-            const darkParsed = parseThemePresetJson(darkJson, 'Dark');
-            const lightParsed = parseThemePresetJson(lightJson, 'Light');
+            const darkParsed = parseThemePresetJson(darkJsonText, 'Dark');
+            const lightParsed = parseThemePresetJson(lightJsonText, 'Light');
             assertEqual(darkParsed.keyCount, 29, 'Dark preset parses 29/29 themed keys');
             assertEqual(lightParsed.keyCount, 29, 'Light preset parses 29/29 themed keys');
 
@@ -985,7 +985,7 @@ async function main() {
             const tmpThemes = GLib.build_filenamev([harness.baseDir, 'bad-themes']);
             GLib.mkdir_with_parents(tmpThemes, 0o700);
             Gio.File.new_for_path(GLib.build_filenamev([tmpThemes, 'dark.json'])).replace_contents(
-                darkBytes,
+                new TextEncoder().encode(darkJsonText),
                 null, false, Gio.FileCreateFlags.REPLACE_DESTINATION, null,
             );
             Gio.File.new_for_path(GLib.build_filenamev([tmpThemes, 'corrupt.json'])).replace_contents(

@@ -4,6 +4,20 @@ All notable changes to **Dash2Panel Dock** (`dash2panel-dock@vxxuz.github.com`) 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-07
+
+### Fixed
+- **Headless GNOME Shell shutdown `Gjs-CRITICAL` storm eliminated (`RUNTIME-DISPOSE-01`).** During GNOME Shell `51.2` teardown, `'destroy'` signal callbacks run after C `clutter_actor_dispose()` has already disposed child GObjects, so reading `actor.child` and calling `actor.get_children()` in `Compat.markActorTreeDestroying()` emitted `864` `Gjs-CRITICAL` errors across the 3-profile smoke matrix. `Compat.guardDashItemDestroy()` now pre-captures actor references while alive and only sets JS expando flags inside `'destroy'` handlers, `Compat.markActorTreeDestroying()` safely detects disposed GObjects without triggering GJS criticals (also wired in `dock/dock.js`), and `tests/destroy_guard_check.js` adds GJS regression tests verifying `0` `Gjs-CRITICAL` on disposed GObjects.
+- **Non-English locale extension state detection fixed (`SMOKE-LOCALE-01`).** Under localized host environments such as `LANG=id_ID.UTF-8`, `gnome-extensions info` translated the `State:` label (for example `Keadaan:`), leaving `sed -n 's/^ *State: *//p'` empty in `tools/smoke-shell.sh` and `install.sh`. Both scripts now force `LC_ALL=C` for `gnome-extensions info`, and `install.sh` refactors archive resolution to parent-shell `ZIP_PATH` assignment so stdout logs never corrupt archive paths and `TMP_DIR` always cleans up on exit.
+- **Standalone checkout and CI test portability fixed (`CI-PORTABILITY-01`).** `tests/sa3_panel_and_prefs_check.js` and `tests/sa3_static_audit.py` previously read `../../design-team-1/final/tokens/design_tokens.json` outside the repository root, failing with `ENOENT` in standalone clones and GitHub Actions. Both suites now load the shipped `themes/dark.json` and `themes/light.json` directly relative to the repository root.
+- **Fedora 42 L5 headless smoke container runtime fixed (`CI-FEDORA-L5-01`).** The `headless-shell-smoke` job in `.github/workflows/ci.yml` previously omitted software OpenGL drivers under `--setopt=install_weak_deps=False` and lacked `XDG_RUNTIME_DIR` and `LIBGL_ALWAYS_SOFTWARE=1`, causing `gnome-shell --headless` to exit before startup. The Fedora 42 job now installs `mesa-dri-drivers` and `mesa-libEGL`, initializes a `0700` `XDG_RUNTIME_DIR` via `mktemp -d`, sets `LIBGL_ALWAYS_SOFTWARE=1`, and verifies dual-packer parity (`./tools/package.sh --verify-fallback`).
+
+### Security
+- **GitHub Actions supply-chain and runner hardening.** Pinned all `9/9` action references across `.github/workflows/ci.yml` and `.github/workflows/release.yml` to immutable 40-character commit SHAs (`actions/checkout`, `actions/setup-node`, `actions/upload-artifact`, `softprops/action-gh-release`), scoped top-level `permissions` to `contents: read` with job-level `contents: write` only on `verify-and-release`, added `persist-credentials: false` on every checkout, added bounded `timeout-minutes` (`10`-`20`) to every job, and added `.github/dependabot.yml` for weekly GitHub Actions and npm dependency updates.
+
+### Changed
+- **CI runner dependencies, bytecode hygiene, and suite documentation synchronized.** Added Ubuntu `gir1.2-freedesktop` and `gir1.2-pango-1.0` typelibs for GJS cairo unit tests, redirected `py_compile` output via `PYTHONPYCACHEPREFIX`, integrated `tests/sa3_static_audit.py` into CI, release workflow, and `tools/release.sh`, committed deterministic `package-lock.json`, and synchronized `8` GJS unit suite documentation (`141+` assertions) across `tools/run-unit-tests.sh`, `README.md`, and `CHANGELOG.md`.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
@@ -17,7 +31,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **Programmatic 5-Page GTK4 / Libadwaita 1.5+ Preferences:** `Dock`, `Top Panel`, `Appearance`, `Widgets`, and `Advanced` pages with zero deprecated GTK 4.10+ APIs, 5-state interactive `ConflictBannerController` (`S1`–`S5`), non-destructive dconf migration assistant, theme preset manager (29 themed keys), and 18 pure-vector `.svg` icons.
 - **6-Layer Automated Verification & Zero-`zip` Packaging:**
   - `tools/check-settings.py` (4-way schema/keys/reactions/themes/prefs validator), `tools/check-license.py` (GPLv3/SPDX/zero-PNG/zero-donation gate), `tools/package.sh` (dual-packer: `gnome-extensions pack` + `python3 -m zipfile` fallback with post-pack manifest audit), `tools/migrate-settings.py`, `tools/run-unit-tests.sh`, `tools/smoke-shell.sh`, `tools/release.sh`, and defensive `install.sh`.
-  - 8 GJS native unit & regression test suites (`141` assertions, `tests/*.js`) and GitHub Actions CI/Release workflows (`.github/workflows/{ci,release}.yml`).
+  - 8 GJS native unit & regression test suites (`tests/*.js`, 141 baseline assertions) and GitHub Actions CI/Release workflows (`.github/workflows/{ci,release}.yml`).
 
 ### Fixed
 - **P0-01 (Mutter 51.1 `SIGABRT`):** Unified `Compat.guardDashItemDestroy()` and `Compat.markActorTreeDestroying()` across Dock items, custom `DockItemContainer`, `DashPanel` items, `_showAppsIcon`, and `_dashContainer`, plus safe `_cleanupIcon(c, fromIconDestroy)`.

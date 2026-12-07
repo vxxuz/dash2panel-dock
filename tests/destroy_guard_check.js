@@ -13,8 +13,25 @@
 
 // Run: gjs -m tests/destroy_guard_check.js
 
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import System from 'system';
 import * as Compat from '../compat.js';
+
+const capturedCriticals = [];
+GLib.log_set_writer_func((level, fields) => {
+  if ((level & GLib.LogLevelFlags.LEVEL_CRITICAL) !== 0) {
+    const decoder = new TextDecoder();
+    const domain = fields.GLIB_DOMAIN
+      ? decoder.decode(fields.GLIB_DOMAIN)
+      : '';
+    const msg = fields.MESSAGE ? decoder.decode(fields.MESSAGE) : '';
+    capturedCriticals.push(`${domain}: ${msg}`);
+    return GLib.LogWriterOutput.HANDLED;
+  }
+  return GLib.LogWriterOutput.UNHANDLED;
+});
 
 let passed = 0;
 let failures = 0;
@@ -407,6 +424,238 @@ for (const triggerName of ['item', 'appwell', 'baseIcon', 'iconBin']) {
   check(
     stressErrors === 0 && totalLeakedChildren === 0,
     'TC-DGD-08: 100 rapid create->guard->destroy stress cycles pass with 0 SIGABRT and 0 leaked children'
+  );
+}
+
+// ---------------------------------------------------------------------
+// 10. RUNTIME-DISPOSE-01: Zero Gjs-CRITICAL on Disposed GObjects During
+//     'destroy' Callbacks & markActorTreeDestroying() (GNOME Shell 51.2)
+// ---------------------------------------------------------------------
+{
+  let disposedPropertyReads = 0;
+
+  class StrictDisposedActor extends StrictActor {
+    constructor(name) {
+      super(name);
+      this.disposed = false;
+      this._childRef = null;
+      this._iconRef = null;
+    }
+
+    get child() {
+      if (this.disposed) {
+        disposedPropertyReads++;
+      }
+      return this._childRef;
+    }
+
+    set child(actor) {
+      this._childRef = actor;
+    }
+
+    get icon() {
+      if (this.disposed) {
+        disposedPropertyReads++;
+      }
+      return this._iconRef;
+    }
+
+    set icon(actor) {
+      this._iconRef = actor;
+    }
+
+    get_children() {
+      if (this.disposed) {
+        disposedPropertyReads++;
+      }
+      return super.get_children();
+    }
+
+    toString() {
+      if (this.disposed) {
+        return `[object (DISPOSED) instance wrapper ${this.name}]`;
+      }
+      return `[object instance wrapper ${this.name}]`;
+    }
+  }
+
+  let textureCreateCount = 0;
+  const stIcon = new StrictDisposedActor('StIcon');
+  stIcon.isStIcon = true;
+  const iconBin = new StrictDisposedActor('StBin(_iconBin)');
+  iconBin.child = stIcon;
+  iconBin.add_child(stIcon);
+
+  const baseIcon = new StrictDisposedActor('BaseIcon');
+  baseIcon._iconBin = iconBin;
+  baseIcon.iconSize = 48;
+  baseIcon.icon = stIcon;
+  baseIcon.add_child(iconBin);
+  baseIcon._createIconTexture = function () {
+    textureCreateCount++;
+  };
+
+  const appwell = new StrictDisposedActor('AppIcon');
+  appwell.icon = baseIcon;
+  appwell.add_child(baseIcon);
+
+  const item = new StrictDisposedActor('DashItemContainer');
+  item.child = appwell;
+  item.add_child(appwell);
+
+  Compat.guardDashItemDestroy(item);
+
+  // Simulate GNOME Shell 51.2 clutter_actor_dispose() bottom-up order:
+  // child actors are already disposed when guardDashItemDestroy 'destroy'
+  // callbacks execute; callbacks must only use pre-captured references.
+  stIcon.disposed = true;
+  iconBin.disposed = true;
+  iconBin.emit('destroy');
+  baseIcon.disposed = true;
+  baseIcon.emit('destroy');
+  appwell.disposed = true;
+  appwell.emit('destroy');
+  item.disposed = true;
+  item.emit('destroy');
+  baseIcon._createIconTexture(48);
+
+  const allMarked =
+    Compat.isActorDestroying(item) &&
+    Compat.isActorDestroying(appwell) &&
+    Compat.isActorDestroying(baseIcon) &&
+    Compat.isActorDestroying(iconBin) &&
+    Compat.isActorDestroying(stIcon);
+
+  check(
+    disposedPropertyReads === 0 &&
+      allMarked &&
+      textureCreateCount === 0 &&
+      Compat.getStIcon(appwell) === null,
+    `TC-DGD-09a (RUNTIME-DISPOSE-01): guardDashItemDestroy 'destroy' handlers avoid property/get_children reads on disposed actors (reads=${disposedPropertyReads})`
+  );
+}
+
+{
+  // Real GJS GObject subclass whose child/icon/get_children read native C
+  // GObject state (this.ref_count), so accessing them after run_dispose()
+  // emits a genuine Gjs-CRITICAL caught by GLib.log_set_writer_func.
+  const MockDisposedGActor = GObject.registerClass(
+    {
+      Signals: { destroy: {} },
+    },
+    class MockDisposedGActor extends GObject.Object {
+      _init() {
+        super._init();
+        this._mockChild = null;
+        this._mockIcon = null;
+        this._mockChildren = [];
+      }
+
+      get child() {
+        void this.ref_count;
+        return this._mockChild;
+      }
+
+      set child(actor) {
+        this._mockChild = actor;
+      }
+
+      get icon() {
+        void this.ref_count;
+        return this._mockIcon;
+      }
+
+      set icon(actor) {
+        this._mockIcon = actor;
+      }
+
+      get_children() {
+        void this.ref_count;
+        return [...this._mockChildren];
+      }
+    }
+  );
+
+  const critBefore = capturedCriticals.length;
+  let textureCreateCount = 0;
+
+  const stIcon = new MockDisposedGActor();
+  stIcon.isStIcon = true;
+  const iconBin = new MockDisposedGActor();
+  iconBin.child = stIcon;
+  iconBin._mockChildren.push(stIcon);
+
+  const baseIcon = new MockDisposedGActor();
+  baseIcon._iconBin = iconBin;
+  baseIcon.iconSize = 48;
+  baseIcon.icon = stIcon;
+  baseIcon._mockChildren.push(iconBin);
+  baseIcon._createIconTexture = function () {
+    textureCreateCount++;
+  };
+
+  const appwell = new MockDisposedGActor();
+  appwell.icon = baseIcon;
+  appwell._mockChildren.push(baseIcon);
+
+  const item = new MockDisposedGActor();
+  item.child = appwell;
+  item._mockChildren.push(appwell);
+
+  Compat.guardDashItemDestroy(item);
+  item.connect('destroy', () => {
+    Compat.markActorTreeDestroying(item);
+  });
+
+  // Real bottom-up GObject disposal sequence matching Mutter 51.2 teardown
+  stIcon.run_dispose();
+  iconBin.emit('destroy');
+  iconBin.run_dispose();
+  baseIcon.emit('destroy');
+  baseIcon.run_dispose();
+  appwell.emit('destroy');
+  appwell.run_dispose();
+  item.emit('destroy');
+  item.run_dispose();
+
+  // Direct post-dispose invocations must also produce 0 Gjs-CRITICAL
+  Compat.markActorTreeDestroying(item);
+  Compat.markActorTreeDestroying(appwell);
+  baseIcon._createIconTexture(48);
+  const resolvedIcon = Compat.getStIcon(appwell);
+
+  const critDelta = capturedCriticals.length - critBefore;
+  const allDestroying =
+    Compat.isActorDestroying(item) &&
+    Compat.isActorDestroying(appwell) &&
+    Compat.isActorDestroying(baseIcon) &&
+    Compat.isActorDestroying(iconBin) &&
+    Compat.isActorDestroying(stIcon);
+
+  check(
+    critDelta === 0 &&
+      allDestroying &&
+      textureCreateCount === 0 &&
+      resolvedIcon === null,
+    `TC-DGD-09b (RUNTIME-DISPOSE-01): real disposed GObject hierarchy emits 0 Gjs-CRITICAL during destroy & markActorTreeDestroying (criticals=${critDelta})`
+  );
+
+  // Direct unguarded disposed C GObject + MockDisposedGActor safety check
+  const critBeforeUnguarded = capturedCriticals.length;
+  const rawAction = new Gio.SimpleAction({ name: 'd2pd-disposed-action' });
+  const rawActor = new MockDisposedGActor();
+  rawAction.run_dispose();
+  rawActor.run_dispose();
+
+  Compat.markActorTreeDestroying(rawAction);
+  Compat.markActorTreeDestroying(rawActor);
+  const rawActionDestroying = Compat.isActorDestroying(rawAction);
+  const rawActorDestroying = Compat.isActorDestroying(rawActor);
+  const critDeltaUnguarded = capturedCriticals.length - critBeforeUnguarded;
+
+  check(
+    critDeltaUnguarded === 0 && rawActionDestroying && rawActorDestroying,
+    `TC-DGD-09c (RUNTIME-DISPOSE-01): markActorTreeDestroying & isActorDestroying on unguarded disposed GObjects emit 0 Gjs-CRITICAL (criticals=${critDeltaUnguarded})`
   );
 }
 

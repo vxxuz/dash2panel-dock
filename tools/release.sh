@@ -68,7 +68,8 @@ cmd_check() {
   verify_version_sync ""
   log_info "Checking shell and Python script syntax..."
   bash -n install.sh tools/*.sh
-  PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py && rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
+  PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/d2pd-pycache" python3 -B -m py_compile tools/*.py tests/sa3_static_audit.py
+  rm -rf "${TMPDIR:-/tmp}/d2pd-pycache"
   log_info "Running full L1-L4 quality gates via make check-all..."
   make check-all
   log_info "All local pre-release checks passed."
