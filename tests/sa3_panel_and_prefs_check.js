@@ -416,6 +416,15 @@ export const Compat = {
         else ov.showApps();
     },
     getMonitorScale() { return Compat.scaleFactor; },
+    getSafeAppName(app) {
+        if (!app) return '';
+        if (typeof app.is_window_backed === 'function' && app.is_window_backed()) {
+            if (typeof app.get_n_windows === 'function' && app.get_n_windows() <= 0) return '';
+            if (typeof app.get_windows === 'function' && (app.get_windows()?.length ?? 0) <= 0) return '';
+            if (typeof app.state === 'number' && app.state !== 2) return '';
+        }
+        return app.get_name?.() ?? '';
+    },
     safeRemoveSource(id) {
         if (typeof id === 'number' && id > 0) {
             Compat.removedSources.push(id);
@@ -504,7 +513,7 @@ export function createMockWindow(id, { focused = false, urgent = false, onWorksp
 }
 `);
 
-    writeFile('compat.js', `export * from './mockRuntime.js';\nimport { Compat } from './mockRuntime.js';\nexport const { isActorDestroying, markActorTreeDestroying, guardDashItemDestroy, getDashBox, getDashContainer, getDashShowAppsIcon, showOverviewApps, getMonitorScale, safeRemoveSource } = Compat;\n`);
+    writeFile('compat.js', `export * from './mockRuntime.js';\nimport { Compat } from './mockRuntime.js';\nexport const { isActorDestroying, markActorTreeDestroying, guardDashItemDestroy, getDashBox, getDashContainer, getDashShowAppsIcon, showOverviewApps, getMonitorScale, getSafeAppName, safeRemoveSource } = Compat;\n`);
     writeFile('constants.js', `import { Constants } from './mockRuntime.js';\nexport const STATUS_AREA_ROLE = Constants.STATUS_AREA_ROLE;\n`);
 
     const subagentDir = GLib.path_get_dirname(GLib.path_get_dirname(

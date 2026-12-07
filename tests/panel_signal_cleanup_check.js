@@ -610,6 +610,11 @@ if (dashPanelSrc && dashButtonSrc && dashCtrlSrc) {
     skipErr === null && panel._disposedTouchCount === 0,
     'TC-PNL-06: dim-dot, focus, and demands-attention safely skip _d2pdDestroying items'
   );
+  check(
+    dashPanelSrc.includes('Compat.getSafeAppName(') &&
+      !dashPanelSrc.includes('app?.get_name?.('),
+    'TC-PNL-07: panel/dashPanel.js uses Compat.getSafeAppName() to prevent shell-app.c:182 SIGABRT'
+  );
   panel.destroy();
 }
 

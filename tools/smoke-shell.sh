@@ -138,6 +138,10 @@ until gnome-extensions list >/dev/null 2>&1; do
   i=$((i + 1))
   if (( i > 60 )) || ! kill -0 "${SHELL_PID}" 2>/dev/null; then
     printf 'FAIL: gnome-shell did not start (see %s)\n' "${LOG}"
+    if [[ -f "${LOG}" ]]; then
+      printf '--- last 60 lines of %s ---\n' "${LOG}"
+      tail -n 60 "${LOG}" || true
+    fi
     exit 2
   fi
   sleep 0.5

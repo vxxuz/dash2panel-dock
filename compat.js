@@ -890,6 +890,46 @@ export function getMonitorScale(
 }
 
 /**
+ * Safely read Shell.App / Gio.AppInfo display name without triggering
+ * GNOME Shell's fatal C assertion in src/shell-app.c:182
+ * (`window_backed_app_get_window: assertion failed: (app->running_state->windows)`)
+ * when a window-backed app has transitioned to STOPPED / 0 windows.
+ *
+ * @param {object} app Shell.App | Gio.AppInfo
+ * @returns {string}
+ */
+export function getSafeAppName(app) {
+  if (!app || isDisposedGObject(app)) return '';
+  try {
+    if (
+      typeof app.is_window_backed === 'function' &&
+      app.is_window_backed()
+    ) {
+      if (
+        typeof app.get_n_windows === 'function' &&
+        app.get_n_windows() <= 0
+      ) {
+        return '';
+      }
+      if (
+        typeof app.get_windows === 'function' &&
+        (app.get_windows()?.length ?? 0) <= 0
+      ) {
+        return '';
+      }
+      // Shell.AppState: STOPPED=0, STARTING=1, RUNNING=2
+      if (typeof app.state === 'number' && app.state !== 2) {
+        return '';
+      }
+    }
+    return app.get_name?.() ?? '';
+  } catch (_err) {
+    // App may have become invalid or disposed mid-teardown
+    return '';
+  }
+}
+
+/**
  * Safely remove a GLib.Source ID and always return 0 for clean handle reset.
  *
  * @param {number|null|undefined} sourceId

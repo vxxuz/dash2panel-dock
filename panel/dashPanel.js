@@ -277,7 +277,7 @@ export const DashPanel = GObject.registerClass(
             if (!item?.child || Compat.isActorDestroying(item)) return;
 
             const app = item.child.app;
-            const appName = app?.get_name?.() ?? '';
+            const appName = Compat.getSafeAppName(app);
             if (appName) item.child.accessible_name = appName;
 
             const parts = [];
@@ -420,6 +420,14 @@ export const DashPanel = GObject.registerClass(
             if (this._destroyed || Compat.isActorDestroying(item)) return;
             const app = item?.child?.app;
             if (!app) return;
+            if (
+                typeof app.is_window_backed === 'function'
+                && app.is_window_backed()
+                && typeof app.get_n_windows === 'function'
+                && app.get_n_windows() <= 0
+            ) {
+                return;
+            }
 
             item.child.remove_style_class_name('d2pd-panel-demands-attention-app');
 
@@ -454,7 +462,9 @@ export const DashPanel = GObject.registerClass(
                 .sort((w1, w2) => w1.get_id() - w2.get_id());
 
             if (appWindows.length === 0) {
-                app.activate();
+                if (!(typeof app.is_window_backed === 'function' && app.is_window_backed())) {
+                    app.activate();
+                }
             } else if (appWindows.length === 1) {
                 if (appWindows[0].has_focus() && appWindows[0].can_minimize()) appWindows[0].minimize();
                 else if (!appWindows[0].has_focus()) appWindows[0].activate(global.get_current_time());

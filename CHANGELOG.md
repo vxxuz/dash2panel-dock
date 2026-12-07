@@ -4,6 +4,12 @@ All notable changes to **Dash2Panel Dock** (`dash2panel-dock@vxxuz.github.com`) 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-08
+
+### Fixed
+- **Window-backed app close `SIGABRT` crash eliminated (`WINDOW-BACKED-SIGABRT-01`).** Closing the last window of a window-backed application (`app.is_window_backed() === true`, no `.desktop` entry) transitions `Shell.App` to `STOPPED` with `app->running_state->windows == NULL` and emits `notify::state`. Calling `app.get_name()` unconditionally from `panel/dashPanel.js:_applyItemAccessibility()` triggered GNOME Shell's fatal C assertion `src/shell-app.c:182:window_backed_app_get_window: assertion failed: (app->running_state->windows)`, crashing the Wayland session (`SIGABRT`). Added `Compat.getSafeAppName(app)` in `compat.js` (checking `is_window_backed()`, `get_n_windows()`, `get_windows()`, and `state === RUNNING` before reading `get_name()`), wired it into `panel/dashPanel.js`, added defensive window-backed guards in `_onClicked()` and `_cycleOrActivateAppWindows()`, and added GJS regression assertions in `tests/compat_check.js` (`TC-CMP-10a/b/c`) and `tests/panel_signal_cleanup_check.js` (`TC-PNL-07`).
+- **Headless smoke startup diagnostics improved.** `tools/smoke-shell.sh` now prints the last 60 lines of the headless log when `gnome-shell` exits before D-Bus Extensions readiness to simplify CI container debugging.
+
 ## [1.0.1] - 2026-12-07
 
 ### Fixed

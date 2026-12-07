@@ -411,5 +411,60 @@ if (typeof Compat.safeRemoveSource === 'function') {
   );
 }
 
+// Regression: window-backed Shell.App with 0 windows / STOPPED state must
+// NEVER invoke app.get_name() (prevents fatal g_assert in src/shell-app.c:182).
+{
+  let stoppedNameCalls = 0;
+  const stoppedWindowBacked = {
+    state: 0,
+    is_window_backed: () => true,
+    get_n_windows: () => 0,
+    get_windows: () => [],
+    get_name: () => {
+      stoppedNameCalls++;
+      throw new Error('shell-app.c:182 SIGABRT simulation');
+    },
+  };
+  check(
+    Compat.getSafeAppName(stoppedWindowBacked) === '' &&
+      stoppedNameCalls === 0,
+    'TC-CMP-10a: getSafeAppName skips get_name() on STOPPED/0-window window-backed app'
+  );
+
+  let runningNameCalls = 0;
+  const runningWindowBacked = {
+    state: 2,
+    is_window_backed: () => true,
+    get_n_windows: () => 1,
+    get_windows: () => [{}],
+    get_name: () => {
+      runningNameCalls++;
+      return 'Transient Window';
+    },
+  };
+  check(
+    Compat.getSafeAppName(runningWindowBacked) === 'Transient Window' &&
+      runningNameCalls === 1,
+    'TC-CMP-10b: getSafeAppName reads name for RUNNING window-backed app with live windows'
+  );
+
+  let desktopNameCalls = 0;
+  const desktopStopped = {
+    state: 0,
+    is_window_backed: () => false,
+    get_n_windows: () => 0,
+    get_windows: () => [],
+    get_name: () => {
+      desktopNameCalls++;
+      return 'Firefox';
+    },
+  };
+  check(
+    Compat.getSafeAppName(desktopStopped) === 'Firefox' &&
+      desktopNameCalls === 1,
+    'TC-CMP-10c: getSafeAppName still reads name for .desktop-backed STOPPED app'
+  );
+}
+
 print(`compat_check: ${passed}/${passed + failures} assertions passed`);
 System.exit(failures ? 1 : 0);
