@@ -78,7 +78,7 @@ jobs:
       - name: Install GJS runtime
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends gjs
+          sudo apt-get install -y --no-install-recommends gjs gir1.2-freedesktop gir1.2-pango-1.0
 
       - name: Run 8 GJS Unit & Regression Suites
         run: make test-unit
