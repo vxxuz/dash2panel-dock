@@ -137,8 +137,13 @@ function buildDockAndLabelRules(config, toRgba, computedBorderRadius) {
     }
 
     const bgRgba = toRgba(config.background_color ?? [0, 0, 0, 0.25]);
+    const glassShadow =
+      config.blur_background && !config.panel_mode
+        ? ' box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42);'
+        : '';
     rules.push(
-      `.${CSS_CLASS_DOCK} #d2pdBackground { border-radius: ${computedBorderRadius}px; background: rgba(${bgRgba}); }`
+      `.${CSS_CLASS_DOCK} #dash #d2pdBackground, .${CSS_CLASS_DOCK} #d2pdBackground { ` +
+        `border-radius: ${computedBorderRadius}px; background: rgba(${bgRgba});${glassShadow} }`
     );
 
     const sepThickness = clampInt(config.separator_thickness ?? 0, 0, 3, 0);

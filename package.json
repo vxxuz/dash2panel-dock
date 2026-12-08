@@ -1,6 +1,6 @@
 {
   "name": "dash2panel-dock",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Unified animated dock and native top-panel dash for GNOME Shell 46-51",
   "type": "module",
   "license": "GPL-3.0-or-later",

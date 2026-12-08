@@ -967,21 +967,28 @@ async function main() {
                 'migration-state JSON stamp matches',
             );
 
-            // themePresets.js validates shipped themes/{dark,light}.json directly + handles corrupt JSON
+            // themePresets.js validates shipped themes/{dark,light,liquid-glass}.json directly + handles corrupt JSON
             const repoRoot = GLib.path_get_dirname(GLib.path_get_dirname(
                 Gio.File.new_for_uri(import.meta.url).get_path(),
             ));
             const darkPath = GLib.build_filenamev([repoRoot, 'themes', 'dark.json']);
             const lightPath = GLib.build_filenamev([repoRoot, 'themes', 'light.json']);
+            const liquidGlassPath = GLib.build_filenamev([repoRoot, 'themes', 'liquid-glass.json']);
             const [, darkBytes] = Gio.File.new_for_path(darkPath).load_contents(null);
             const [, lightBytes] = Gio.File.new_for_path(lightPath).load_contents(null);
+            const [, liquidGlassBytes] = Gio.File.new_for_path(liquidGlassPath).load_contents(null);
             const darkJsonText = new TextDecoder().decode(darkBytes);
             const lightJsonText = new TextDecoder().decode(lightBytes);
+            const liquidGlassJsonText = new TextDecoder().decode(liquidGlassBytes);
 
             const darkParsed = parseThemePresetJson(darkJsonText, 'Dark');
             const lightParsed = parseThemePresetJson(lightJsonText, 'Light');
+            const liquidGlassParsed = parseThemePresetJson(liquidGlassJsonText, 'Liquid Glass');
             assertEqual(darkParsed.keyCount, 29, 'Dark preset parses 29/29 themed keys');
             assertEqual(lightParsed.keyCount, 29, 'Light preset parses 29/29 themed keys');
+            assertEqual(liquidGlassParsed.keyCount, 29, 'Liquid Glass preset parses 29/29 themed keys');
+            assertEqual(liquidGlassParsed.values['customize-topbar'], false, 'Liquid Glass preset is dock-only (customize-topbar=false)');
+            assertEqual(liquidGlassParsed.values['blur-background'], true, 'Liquid Glass preset enables blur-background');
 
             const pk = SettingsKeys({ _toRGBA: (rgba) => rgba });
             const applied = applyPresetToSettings(settings, pk, darkParsed);

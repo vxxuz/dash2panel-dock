@@ -394,6 +394,109 @@ function makeMockDisplayProxy(responseFn) {
   );
 }
 
+// T08b: Native Blur my Shell v78+ DockSurface / Liquid Glass integration preserves update_size & detaches cleanly
+{
+  let discoveryCalls = 0;
+  let updateSizeCalls = 0;
+  let detachCalls = 0;
+  let clipCalls = 0;
+  let targetSynced = [];
+  const fakeDashActor = { name: 'd2pdDash' };
+  const surface = {
+    dash: fakeDashActor,
+    remove_dash_blur() {
+      detachCalls++;
+      const idx = blurCtrl.dashes.indexOf(surface);
+      if (idx >= 0) blurCtrl.dashes.splice(idx, 1);
+    },
+  };
+  const blurCtrl = {
+    dashes: [surface],
+    try_blur() {},
+    queue_discovery() {
+      discoveryCalls++;
+    },
+    update_size() {
+      updateSizeCalls++;
+    },
+  };
+  const origUpdateSize = blurCtrl.update_size;
+  const bmsExt78 = {
+    metadata: { version: 78 },
+    stateObj: { _dash_to_dock_blur: blurCtrl },
+  };
+  const integrations = new Integrations({
+    extensionManager: {
+      lookup: (uuid) => (uuid === 'blur-my-shell@aunetx' ? bmsExt78 : null),
+    },
+  });
+
+  let dashBoxRef = null;
+  const bmsActor78 = {
+    visible: false,
+    first_child: {
+      set_clip: () => {
+        clipCalls++;
+      },
+    },
+    get_name: () => 'bms-dash-backgroundgroup',
+    get_parent: () => dashBoxRef,
+  };
+  dashBoxRef = { get_children: () => [bmsActor78, fakeDashActor] };
+  const ext78 = {
+    dock_enabled: true,
+    blur_background: true,
+    overview_transparent_background: true,
+    inOverview: false,
+    integrations,
+    docks: [],
+  };
+  const dock78 = {
+    extension: ext78,
+    _dashBox: dashBoxRef,
+    fake_dash: fakeDashActor,
+    _background: { x: 100, y: 10, width: 420, height: 64, opacity: 255 },
+    syncBmsTarget(enabled) {
+      targetSynced.push(enabled);
+      this.fake_dash.name = enabled ? 'dash' : 'd2pdDash';
+    },
+    get_children: () => [],
+  };
+  const animator78 = { dock: dock78, _bms: null };
+  dock78.animator = animator78;
+  ext78.docks.push(dock78);
+  integrations.extension = ext78;
+
+  integrations.hookBms(true);
+  integrations.bms_update_size(animator78);
+  const activeOk =
+    blurCtrl.update_size === origUpdateSize &&
+    discoveryCalls === 1 &&
+    updateSizeCalls === 1 &&
+    fakeDashActor.name === 'dash' &&
+    bmsActor78.visible === true &&
+    clipCalls === 0;
+
+  // Overview with overview_transparent_background=true hides BMS group cleanly
+  ext78.inOverview = true;
+  integrations.bms_update_size(animator78);
+  const overviewHiddenOk = bmsActor78.visible === false;
+
+  // Release / toggle off restores fake_dash name and detaches DockSurface cleanly
+  integrations.releaseBms();
+  const detachedOk =
+    fakeDashActor.name === 'd2pdDash' &&
+    detachCalls === 1 &&
+    blurCtrl.dashes.length === 0 &&
+    targetSynced[0] === true &&
+    targetSynced[1] === false;
+
+  check(
+    activeOk && overviewHiddenOk && detachedOk,
+    'T08b BMS v78+ native DockSurface/Liquid Glass preserves update_size, skips legacy clip & detaches cleanly'
+  );
+}
+
 // T09: Compiz uses Compat.getDashBox & Compat.getAppFromDashElement (zero dock.dash._box access)
 {
   let getDashBoxCalls = 0;
@@ -611,6 +714,13 @@ function makeMockDisplayProxy(responseFn) {
   const topBorder = computeDockBorderStyle(borderExt, 'top');
   const { rules } = buildDockStyles(borderExt);
   const cssCombined = rules.join('\n');
+  const glassRules = buildDockStyles({
+    ...borderExt,
+    panel_mode: false,
+    blur_background: true,
+    border_radius: 6,
+  });
+  const glassCss = glassRules.rules.join('\n');
   const v = new Vector([3, 4, 0]);
   check(
     slideInCalled === 0 &&
@@ -618,12 +728,15 @@ function makeMockDisplayProxy(responseFn) {
       leftBorder.includes('border-left: 0px') &&
       topBorder.includes('border-top: 0px') &&
       cssCombined.includes('.d2pd-dock') &&
+      !cssCombined.includes('box-shadow: inset') &&
       !cssCombined.includes('#panelBox #panel *') &&
+      glassRules.computedBorderRadius === 32 &&
+      glassCss.includes('box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42)') &&
       formatHex([5 / 255, 5 / 255, 1, 1]) === '#0505ff' &&
       v.magnitude() === 5 &&
       isOverlapRect([0, 0, 10, 10], [5, 5, 10, 10]) &&
       isInRect([0, 0, 10, 10], [5, 5], 0),
-    'T14 AH-5 disable({restoreShow:false}), C5 topInset, ST-4 4-edge borders, ST-5 hex, Vector & utils'
+    'T14 AH-5 disable({restoreShow:false}), C5 topInset, ST-4 4-edge borders, Liquid Glass CSS, ST-5 hex, Vector & utils'
   );
 }
 
@@ -803,15 +916,16 @@ function makeMockDisplayProxy(responseFn) {
     `T20 P0-10 zero static GioUnix imports and zero Clutter.Canvas across ${dockFiles.length} dock modules`
   );
 
-  // T21: BMS dashtodockContainer + fake_dash preserved in dock/dock.js; zero direct dock.dash._box in integrations.js
+  // T21: BMS dashtodockContainer + real St.Bin _slider + fake_dash preserved in dock/dock.js; zero direct dock.dash._box in integrations.js
   const dockSrc = readRel('dock/dock.js');
   const intSrc = readRel('dock/integrations.js');
   check(
     dockSrc.includes('dashtodockContainer') &&
       dockSrc.includes('fake_dash') &&
+      dockSrc.includes('new St.Bin(') &&
       !intSrc.includes('dock.dash._box') &&
       intSrc.includes('getDashBox'),
-    'T21 P0-08 dock/dock.js preserves dashtodockContainer+fake_dash; dock/integrations.js uses getDashBox()'
+    'T21 P0-08 dock/dock.js preserves dashtodockContainer+St.Bin _slider+fake_dash; dock/integrations.js uses getDashBox()'
   );
 
   // T22: dock/widgets/clock.js uses modulo 8 (not % 7 in executable code) and monitors.js has destroy() + disconnectSignal + Cancellable

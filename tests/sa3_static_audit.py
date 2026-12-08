@@ -294,9 +294,9 @@ console.log(JSON.stringify(mod.THEMED_KEYS));
     if missing_schema:
         errors.append(f"themed keys missing from schema: {missing_schema}")
 
-    # Verify shipped themes/{dark,light}.json exist relative to repo root & match all 29 themed keys
+    # Verify shipped themes/{dark,light,liquid-glass}.json exist relative to repo root & match all 29 themed keys
     preset_key_sets: dict[str, set[str]] = {}
-    for theme_name in ("dark.json", "light.json"):
+    for theme_name in ("dark.json", "light.json", "liquid-glass.json"):
         tpath = THEMES_DIR / theme_name
         if not tpath.is_file():
             errors.append(f"missing consolidated theme preset: themes/{theme_name}")
@@ -307,20 +307,21 @@ console.log(JSON.stringify(mod.THEMED_KEYS));
         if len(tkeys) != 29 or tkeys != actual_themed:
             errors.append(f"themes/{theme_name} key drift: {tkeys ^ actual_themed}")
 
-    if (
-        "dark.json" in preset_key_sets
-        and "light.json" in preset_key_sets
-        and preset_key_sets["dark.json"] != preset_key_sets["light.json"]
-    ):
-        errors.append(
-            f"dark.json vs light.json drift: {preset_key_sets['dark.json'] ^ preset_key_sets['light.json']}"
-        )
+    if "dark.json" in preset_key_sets:
+        for other_name in ("light.json", "liquid-glass.json"):
+            if (
+                other_name in preset_key_sets
+                and preset_key_sets["dark.json"] != preset_key_sets[other_name]
+            ):
+                errors.append(
+                    f"dark.json vs {other_name} drift: {preset_key_sets['dark.json'] ^ preset_key_sets[other_name]}"
+                )
 
     record(
         "T06",
-        "29/29 themed keys parity across keys.js, schema & themes/{dark,light}.json",
+        "29/29 themed keys parity across keys.js, schema & themes/{dark,light,liquid-glass}.json",
         not errors,
-        "; ".join(errors) if errors else "29/29 themed keys match dark.json & light.json (standalone-safe)",
+        "; ".join(errors) if errors else "29/29 themed keys match dark.json, light.json & liquid-glass.json (standalone-safe)",
     )
 
 

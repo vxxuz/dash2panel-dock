@@ -154,12 +154,14 @@ export function loadAllThemePresets(extensionPath) {
     const builtInResult = loadPresetsFromDirectory(builtInDir, { builtIn: true });
     const userResult = loadPresetsFromDirectory(userDir, { builtIn: false });
 
-    // Order built-in presets Dark -> Light first, followed by custom user presets
+    // Order built-in presets Dark -> Light -> Liquid Glass first, followed by custom user presets
+    const BUILTIN_ORDER = ['Dark', 'Light', 'Liquid Glass'];
     const builtInSorted = [...builtInResult.presets].sort((a, b) => {
-        if (a.title === 'Dark') return -1;
-        if (b.title === 'Dark') return 1;
-        if (a.title === 'Light') return -1;
-        if (b.title === 'Light') return 1;
+        const idxA = BUILTIN_ORDER.indexOf(a.title);
+        const idxB = BUILTIN_ORDER.indexOf(b.title);
+        if (idxA !== -1 || idxB !== -1) {
+            return (idxA === -1 ? 999 : idxA) - (idxB === -1 ? 999 : idxB);
+        }
         return a.title.localeCompare(b.title);
     });
 

@@ -30,7 +30,7 @@ SCHEMA_GLOB = "schemas/*.gschema.xml"
 KEYS_JS = "preferences/keys.js"
 REACTIONS_JS = "core/reactions.js"
 EXTENSION_JS = "extension.js"
-THEMES_FILES = ["themes/dark.json", "themes/light.json"]
+THEMES_FILES = ["themes/dark.json", "themes/light.json", "themes/liquid-glass.json"]
 PREFS_GLOBS = ["prefs.js", "preferences/widgets.js", "preferences/pages/*.js"]
 RUNTIME_GLOBS = [
     "*.js",
@@ -700,17 +700,20 @@ def check_themes(root, schema, keys, add):
                     f"'{k}' in {rel_path} has value {val!r}, incompatible with GVariant {schema[k]['type']!r}",
                 )
 
-    if len(theme_data) == 2:
+    if len(theme_data) >= 2:
         paths = list(theme_data.keys())
-        k0, k1 = set(theme_data[paths[0]]), set(theme_data[paths[1]])
-        if k0 != k1:
-            only0 = sorted(k0 - k1)
-            only1 = sorted(k1 - k0)
-            add(
-                "ERROR",
-                "theme-key-drift",
-                f"{paths[0]} vs {paths[1]} mismatch: only in dark={only0}, only in light={only1}",
-            )
+        base_path = paths[0]
+        k0 = set(theme_data[base_path])
+        for other_path in paths[1:]:
+            k1 = set(theme_data[other_path])
+            if k0 != k1:
+                only0 = sorted(k0 - k1)
+                only1 = sorted(k1 - k0)
+                add(
+                    "ERROR",
+                    "theme-key-drift",
+                    f"{base_path} vs {other_path} mismatch: only in {base_path}={only0}, only in {other_path}={only1}",
+                )
         themed_in_keys = {k for k, info in keys.items() if info.get("themed")}
         if themed_in_keys and k0 != themed_in_keys:
             missing_theme = sorted(themed_in_keys - k0)

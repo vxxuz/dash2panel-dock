@@ -241,15 +241,56 @@ export const Integrations = class {
     };
   }
 
-  hookBms(hook = true) {
-    if (!hook) {
-      (this.extension?.docks ?? []).forEach((dock) => {
-        if (dock?.animator) {
-          dock.animator._bms = null;
-          dock.animator._blur_effects = null;
-        }
-      });
+  _isNativeBmsDockSurface(blurCtrl) {
+    if (!blurCtrl) {
+      return false;
     }
+    return (
+      typeof blurCtrl.queue_discovery === 'function' ||
+      (typeof blurCtrl.try_blur === 'function' && Array.isArray(blurCtrl.dashes))
+    );
+  }
+
+  _findDockBmsGroup(dock) {
+    const findIn = (actor) =>
+      actor
+        ?.get_children?.()
+        ?.find((child) => child?.get_name?.() === 'bms-dash-backgroundgroup') ??
+      null;
+    return findIn(dock?._dashBox) ?? findIn(dock);
+  }
+
+  _detachNativeBmsDocks(blurCtrl, docks) {
+    if (!blurCtrl || !Array.isArray(blurCtrl.dashes)) {
+      return;
+    }
+    const dashActors = new Set(
+      (docks ?? []).map((dock) => dock?.fake_dash).filter(Boolean)
+    );
+    if (dashActors.size === 0) {
+      return;
+    }
+    // Iterate over a shallow copy because remove_dash_blur() splices blurCtrl.dashes
+    for (const surface of blurCtrl.dashes.slice()) {
+      if (dashActors.has(surface?.dash)) {
+        surface.remove_dash_blur?.();
+      }
+    }
+  }
+
+  hookBms(hook = true) {
+    const docks = this.extension?.docks ?? [];
+    const wantBlur = Boolean(
+      hook && this._isDockEnabled() && this.extension?.blur_background
+    );
+
+    docks.forEach((dock) => {
+      dock?.syncBmsTarget?.(wantBlur);
+      if (!hook && dock?.animator) {
+        dock.animator._bms = null;
+        dock.animator._blur_effects = null;
+      }
+    });
 
     const extManager = this._getExtensionManager();
     const bms = extManager?.lookup?.(BMS_UUID) ?? this._bms;
@@ -269,6 +310,23 @@ export const Integrations = class {
         return;
       }
 
+      // Blur my Shell v75+/v78+ native DockSurface + DynamicPipeline (incl. Liquid Glass):
+      // Never clobber blurCtrl.update_size; let BMS track our real Clutter _slider/_dashBox/_background.
+      if (this._isNativeBmsDockSurface(blurCtrl)) {
+        if (wantBlur) {
+          blurCtrl.queue_discovery?.();
+          blurCtrl.update_size?.();
+        } else {
+          this._detachNativeBmsDocks(blurCtrl, docks);
+          docks.forEach((dock) => {
+            if (dock?.animator) {
+              dock.animator._bms = null;
+            }
+          });
+        }
+        return;
+      }
+
       if (
         !blurCtrl._d2pdOrigUpdateSize &&
         typeof blurCtrl.update_size === 'function'
@@ -276,10 +334,7 @@ export const Integrations = class {
         blurCtrl._d2pdOrigUpdateSize = blurCtrl.update_size;
       }
 
-      const shouldPatch = Boolean(
-        hook && this._isDockEnabled() && this.extension?.blur_background
-      );
-      if (shouldPatch) {
+      if (wantBlur) {
         blurCtrl.update_size = () => {};
       } else {
         if (blurCtrl._d2pdOrigUpdateSize) {
@@ -307,16 +362,39 @@ export const Integrations = class {
 
     // Cache BMS actor on animator to avoid 66 Hz get_children().find() scans
     let bms = animator._bms;
-    if (!bms || bms.get_parent?.() !== dock) {
-      bms =
-        dock
-          .get_children?.()
-          .find((child) => child?.get_name?.() === 'bms-dash-backgroundgroup') ??
-        null;
+    const bmsParent = bms?.get_parent?.();
+    if (!bms || (bmsParent !== dock && bmsParent !== dock._dashBox)) {
+      bms = this._findDockBmsGroup(dock);
       animator._bms = bms;
     }
 
     if (!bms) {
+      return;
+    }
+
+    const bmsExt = this._bms ?? dock.extension?.integrations?._bms ?? null;
+    const blurCtrl = bmsExt?.stateObj?._dash_to_dock_blur ?? null;
+
+    // Native BMS v75+/v78+ DockSurface handles dynamic/static sizing, clipping,
+    // and rounded pill corners automatically via signals on dock._background.
+    if (this._isNativeBmsDockSurface(blurCtrl)) {
+      const inOverview = Boolean(
+        dock.extension?.inOverview || dock.extension?._inOverview
+      );
+      const overviewHidden = Boolean(
+        inOverview && dock.extension?.overview_transparent_background
+      );
+      const hasBg =
+        Boolean(dock._background) &&
+        dock._background.width > 0 &&
+        dock._background.height > 0 &&
+        (dock._background.opacity ?? 255) > 0;
+      const wantVisible = Boolean(
+        dock.extension?.blur_background && !overviewHidden && hasBg
+      );
+      if (bms.visible !== wantVisible) {
+        bms.visible = wantVisible;
+      }
       return;
     }
 
@@ -326,7 +404,6 @@ export const Integrations = class {
     }
 
     try {
-      const bmsExt = this._bms ?? dock.extension?.integrations?._bms ?? null;
       const version = Number(bmsExt?.metadata?.version ?? 0);
       if (!bmsExt || version < 70) {
         bms.visible = false;

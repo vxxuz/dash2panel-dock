@@ -19,8 +19,13 @@
   background-color: transparent;
 }
 
+.d2pd-dock #dash #d2pdBackground,
 .d2pd-dock #d2pdBackground {
+  margin: 0px;
+  padding: 0px;
+  border: 0px;
   border-radius: 20px;
+  box-shadow: none;
 }
 
 .d2pd-dock .overview-icon,

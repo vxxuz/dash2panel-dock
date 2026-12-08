@@ -294,6 +294,7 @@ required = [
     'preferences/pages/advancedPage.js',
     'themes/dark.json',
     'themes/light.json',
+    'themes/liquid-glass.json',
     'icons/hicolor/scalable/apps/dash2panel-dock-logo.svg',
 ]
 forbidden_globs = [

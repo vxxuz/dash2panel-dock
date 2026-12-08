@@ -163,8 +163,12 @@ export function buildDockStyles(ext) {
   );
   const computedBorderRadius = ext.panel_mode ? 0 : DOCK_BORDER_RADII[radIdx];
   const bgRgba = formatRgba(ext.background_color);
+  const glassShadow =
+    ext.blur_background && !ext.panel_mode
+      ? ' box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42);'
+      : '';
   rules.push(
-    `.d2pd-dock #d2pdBackground { border-radius: ${computedBorderRadius}px; background: rgba(${bgRgba}); }`
+    `.d2pd-dock #dash #d2pdBackground, .d2pd-dock #d2pdBackground { border-radius: ${computedBorderRadius}px; background: rgba(${bgRgba});${glassShadow} }`
   );
 
   // Scoped dock hover labels (zero leak to overview dash)

@@ -81,7 +81,10 @@ export const Dock = GObject.registerClass(
         clip_to_allocation: true,
         x_align: Clutter.ActorAlign.CENTER,
         y_align: Clutter.ActorAlign.CENTER,
-        offscreen_redirect: Clutter.OffscreenRedirect.ALWAYS,
+        // AUTOMATIC_FOR_OPACITY avoids offscreen backdrop caching so Blur my Shell
+        // v75+/v78+ DynamicPipeline (e.g. Liquid Glass refraction) samples live
+        // windows & wallpaper behind the dock without stale frames.
+        offscreen_redirect: Clutter.OffscreenRedirect.AUTOMATIC_FOR_OPACITY,
       });
 
       this.extension = params.extension;
@@ -95,27 +98,49 @@ export const Dock = GObject.registerClass(
       this._monitorIndex = Main.layoutManager.primaryIndex;
       this._needsLayout = true;
 
-      this._background = new DockBackground({ name: 'd2pdBackground' });
-      this.add_child(this._background);
-
-      // MANDATORY Blur my Shell v70+ slider & fake_dash surface contract
-      this._slider = {
-        get_child: () => this,
-        get_parent: () => this,
-      };
-
-      this.fake_dash = new St.Widget({ name: 'dash' });
-      this.fake_dash.has_allocation = () => true;
-      this.add_child(this.fake_dash);
-      this.fake_dash_background = new St.Widget({
-        name: 'd2pdFakeDashBackground',
+      // Real Clutter actor hierarchy for Blur my Shell v70-v78+ (including
+      // v78 DynamicPipeline / Liquid Glass refraction via resolve_dash_to_dock):
+      //   Dock ('dashtodockContainer')
+      //     -> _slider (St.Bin, instanceof Clutter.Actor)
+      //       -> _dashBox (St.Widget, content_parent where BMS inserts blur)
+      //         -> fake_dash (St.Widget, name 'dash' when blur_background=true)
+      //           -> _background (DockBackground, .dash-background, #d2pdBackground)
+      this._background = new DockBackground({
+        name: 'd2pdBackground',
         style_class: 'dash-background',
       });
-      this.fake_dash.connect = () => false;
-      this.fake_dash_background.connect = () => false;
-      this.fake_dash.add_child(this.fake_dash_background);
-      this.fake_dash._background = this.fake_dash_background;
-      this.fake_dash.visible = false;
+
+      this._dashBox = new St.Widget({
+        name: 'd2pdDashBox',
+        reactive: false,
+        track_hover: false,
+        x_expand: true,
+        y_expand: true,
+      });
+
+      this.fake_dash = new St.Widget({
+        name: this.extension?.blur_background ? 'dash' : 'd2pdDash',
+        reactive: false,
+        track_hover: false,
+        x_expand: true,
+        y_expand: true,
+      });
+      this.fake_dash.add_child(this._background);
+      this.fake_dash._background = this._background;
+      this.fake_dash_background = this._background;
+      this._dashBox.add_child(this.fake_dash);
+
+      this._slider = new St.Bin({
+        name: 'd2pdSlider',
+        reactive: false,
+        track_hover: false,
+        x_align: Clutter.ActorAlign.FILL,
+        y_align: Clutter.ActorAlign.FILL,
+        x_expand: true,
+        y_expand: true,
+        child: this._dashBox,
+      });
+      this.add_child(this._slider);
 
       this.renderArea = new St.Widget({
         name: 'DockRenderArea',
@@ -207,6 +232,16 @@ export const Dock = GObject.registerClass(
       return computeDockBorderStyle(this.extension, this._position);
     }
 
+    syncBmsTarget(enabled) {
+      if (!this.fake_dash || this._destroyed) {
+        return;
+      }
+      const targetName = enabled ? 'dash' : 'd2pdDash';
+      if (this.fake_dash.name !== targetName) {
+        this.fake_dash.name = targetName;
+      }
+    }
+
     /**
      * TopEdgeGeometryGuard (C5): reserve Main.panel height when dock-location
      * is TOP on the primary monitor so Dock, struts, and dwell never collide
@@ -255,9 +290,13 @@ export const Dock = GObject.registerClass(
         this.dwell?.destroy();
         this.struts = null;
         this.dwell = null;
-        this._slider = null;
       }
       super.destroy();
+      this._slider = null;
+      this._dashBox = null;
+      this.fake_dash = null;
+      this.fake_dash_background = null;
+      this._background = null;
     }
 
     destroyDash() {
@@ -1368,6 +1407,25 @@ export const Dock = GObject.registerClass(
 
       this._snapToContainerEdge(this, this.dash, true);
 
+      if (this._slider) {
+        this._slider.x = 0;
+        this._slider.y = 0;
+        this._slider.width = this.width;
+        this._slider.height = this.height;
+      }
+      if (this._dashBox) {
+        this._dashBox.x = 0;
+        this._dashBox.y = 0;
+        this._dashBox.width = this.width;
+        this._dashBox.height = this.height;
+      }
+      if (this.fake_dash) {
+        this.fake_dash.x = 0;
+        this.fake_dash.y = 0;
+        this.fake_dash.width = this.width;
+        this.fake_dash.height = this.height;
+      }
+
       this.renderArea.x = 0;
       this.renderArea.y = 0;
       this.renderArea.width = this.width;
@@ -1418,13 +1476,29 @@ export const Dock = GObject.registerClass(
       const transparent = Boolean(
         inOverview && this.extension.overview_transparent_background
       );
+      const emptyBg =
+        !this._background ||
+        this._background.width <= 0 ||
+        this._background.height <= 0;
+      const bgOpacity = transparent || emptyBg ? 0 : 255;
 
-      this._background.opacity = transparent ? 0 : 255;
+      if (this._background) {
+        this._background.opacity = bgOpacity;
+      }
+      if (this.fake_dash) {
+        this.fake_dash.opacity = bgOpacity;
+      }
 
-      if (this.animator?._bms?.first_child) {
-        this.animator._bms.first_child.visible = Boolean(
-          !transparent && this.extension.blur_background
-        );
+      const bmsVisible = Boolean(
+        !transparent && !emptyBg && this.extension.blur_background
+      );
+      const bmsGroup = this.animator?._bms ?? null;
+      if (bmsGroup) {
+        if (bmsGroup.get_parent?.() === this._dashBox) {
+          bmsGroup.visible = bmsVisible;
+        } else if (bmsGroup.first_child) {
+          bmsGroup.first_child.visible = bmsVisible;
+        }
       }
 
       // P0-09 / C4: NEVER mutate Main.panel inline style directly from Dock.
