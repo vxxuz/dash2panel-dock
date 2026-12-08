@@ -4,6 +4,12 @@ All notable changes to **Dash2Panel Dock** (`dash2panel-dock@vxxuz.github.com`) 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] - 2026-12-08
+
+### Fixed
+- **Auto-Hide honored in GNOME Overview and App Grid (`dock/autohide.js`).** `AutoHide._checkOverlap()` previously returned `false` unconditionally whenever `_inOverview` was active, forcing the Dock to remain visible across the bottom of the App Grid even when `autohide-dash=true`. Auto-hide now hides the Dock by default in Overview and App Grid while still allowing on-demand reveal from the screen-edge dwell strip, keeping the Dock visible during pointer hover and icon drag operations (`_dragging`). Added GJS regression coverage (`T14b` in `tests/sa2_subsystems_check.js`).
+- **Consistent Liquid Glass pill when summoned in Overview (`themes/liquid-glass.json`).** Updated the built-in `Liquid Glass` preset to keep `overview-transparent-background: false` so summoning the auto-hidden Dock inside Overview or App Grid displays the same translucent glass capsule as on the desktop.
+
 ## [1.0.3] - 2026-12-08
 
 ### Added

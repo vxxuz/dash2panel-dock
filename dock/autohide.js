@@ -241,7 +241,12 @@ export const AutoHide = class {
     if (!this.extension || !this.dock) {
       return false;
     }
-    if (this.extension._inOverview) {
+
+    if (!this.extension.autohide_dash) {
+      return false;
+    }
+
+    if (this.dock._dragging) {
       return false;
     }
 
@@ -249,14 +254,17 @@ export const AutoHide = class {
       ? [...this.extension.simulated_pointer]
       : global.get_pointer();
 
-    if (!this.extension.autohide_dash) {
-      return false;
-    }
-
     // Only a shown dock is kept up by the pointer (_isWithinDash is false while
     // hidden); a hidden dock is revealed solely through the dwell edge strip.
     if (this.dock._isWithinDash(pointer)) {
       return false;
+    }
+
+    // In Overview / App Grid, follow autohide-dash so the dock hides by default
+    // instead of crowding the bottom of the App Grid; users can still summon it
+    // on demand via the screen-edge dwell strip.
+    if (this.extension._inOverview) {
+      return true;
     }
 
     if (!this.extension.autohide_dodge) {

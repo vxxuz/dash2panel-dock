@@ -54,7 +54,7 @@ With automatic legacy conflict disabling and non-destructive settings migration:
 From a GitHub release tag (supports `--dry-run`, `--yes`, `--version <tag>`):
 
 ```bash
-./install.sh --version v1.0.3 --disable-legacy --migrate
+./install.sh --version v1.0.4 --disable-legacy --migrate
 ```
 
 ### Option 2 — Build & Install via `Makefile` (Zero `zip` Binary Required)

@@ -740,6 +740,40 @@ function makeMockDisplayProxy(responseFn) {
   );
 }
 
+// T14b: AutoHide respects autohide-dash in Overview / App Grid while keeping hover & drag reveals
+{
+  const ahOv = new AutoHide();
+  ahOv.extension = {
+    autohide_dash: true,
+    autohide_dodge: true,
+    _inOverview: true,
+    simulated_pointer: [500, 300],
+  };
+  let pointerInside = false;
+  ahOv.dock = {
+    _dragging: false,
+    _isWithinDash: () => pointerInside,
+  };
+
+  const hidesInOverviewByDefault = ahOv._checkOverlap() === true;
+  pointerInside = true;
+  const staysUpWhenHovered = ahOv._checkOverlap() === false;
+  pointerInside = false;
+  ahOv.dock._dragging = true;
+  const staysUpWhenDragging = ahOv._checkOverlap() === false;
+  ahOv.dock._dragging = false;
+  ahOv.extension.autohide_dash = false;
+  const staysUpWhenAutohideOff = ahOv._checkOverlap() === false;
+
+  check(
+    hidesInOverviewByDefault &&
+      staysUpWhenHovered &&
+      staysUpWhenDragging &&
+      staysUpWhenAutohideOff,
+    'T14b AutoHide hides dock in Overview/App Grid when autohide-dash=true, preserves hover/drag & autohide-off'
+  );
+}
+
 // =========================================================================
 // GROUP 5: P1-04 & P1-08 Drawing, Widgets, Effects & Easing (4 tests)
 // =========================================================================

@@ -23,7 +23,7 @@
   "icon-effect": 0,
   "icon-effect-color": [1.0, 1.0, 1.0, 1.0],
   "blur-background": true,
-  "overview-transparent-background": true,
+  "overview-transparent-background": false,
   "overview-transparent-topbar-background": false,
   "icon-border-radius": 3,
   "icon-border-color": [1.0, 1.0, 1.0, 0.25],
